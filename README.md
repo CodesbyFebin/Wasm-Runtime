@@ -16,3 +16,6 @@ node tests/browser.mjs
 The compiler archive digests and exact URLs are retained in rust-dist-pins.json. GitHub CI rebuilds the artifact, checks its exact pin, runs native tests and tests actual Workers across three installed engines. Node/Playwright dependency versions are locked. This repository contains the new runtime only; full Trust OS deliverables and external infrastructure gates are separate. Hosted build evidence is not independent institutional signing.
 
 No purchase, external website interaction or payment is required. The legacy RC110 capsule remains in the full-stack package for backward compatibility.
+
+## Installed extension test
+The optional hosted qualification uses the existing governed extension source under qualification/extension, with only loopback HTTPS test permission. It is not a store submission or branded Edge/Chrome certification.

@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Agentic Browser \u2014 RC82 Unified Action Gateway",
+  "version": "11.0.82",
+  "description": "Explicit, state-bound, externally approved extension actions. Denies actions without a valid single-use mandate.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "webNavigation"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "action": {
+    "default_title": "Agentic Browser \u2014 Governed Mode",
+    "default_popup": "popup.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'"
+  }
+}
