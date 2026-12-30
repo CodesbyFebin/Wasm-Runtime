@@ -1,0 +1,12 @@
+{
+  "name": "abp-wasm-runtime-qualification",
+  "version": "0.120.0",
+  "private": true,
+  "scripts": {
+    "test": "node tests/node.mjs",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

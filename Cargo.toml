@@ -1,0 +1,15 @@
+[package]
+name = "abp-wasm-runtime"
+version = "0.120.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+panic = "abort"
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

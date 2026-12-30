@@ -1,0 +1,18 @@
+{
+  "rustc-x86_64-unknown-linux-gnu": {
+    "url": "https://static.rust-lang.org/dist/2025-02-20/rustc-1.85.0-x86_64-unknown-linux-gnu.tar.xz",
+    "sha256": "7436f13797475082cd87aa65547449e01659d6a810b4cd5f8aedc48bb9f89dfb"
+  },
+  "rust-std-x86_64-unknown-linux-gnu": {
+    "url": "https://static.rust-lang.org/dist/2025-02-20/rust-std-1.85.0-x86_64-unknown-linux-gnu.tar.xz",
+    "sha256": "285e105d25ebdf501341238d4c0594ecdda50ec9078f45095f793a736b1f1ac2"
+  },
+  "rust-std-wasm32-unknown-unknown": {
+    "url": "https://static.rust-lang.org/dist/2025-02-20/rust-std-1.85.0-wasm32-unknown-unknown.tar.xz",
+    "sha256": "aff693dd50ffd905c2f381c7bc5ac7e71249ca8fe4ad9961be89ff9d4aaf1fd5"
+  },
+  "cargo-x86_64-unknown-linux-gnu": {
+    "url": "https://static.rust-lang.org/dist/2025-02-20/cargo-1.85.0-x86_64-unknown-linux-gnu.tar.xz",
+    "sha256": "0aff33b57b0e0b102d762a2b53042846c1ca346cff4b7bd96b5c03c9e8e51d81"
+  }
+}

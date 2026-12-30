@@ -1,0 +1,49 @@
+name: Runtime qualification
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rust-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Exact Rust toolchain
+        run: |
+          rustup toolchain install 1.85.0 --profile minimal --target wasm32-unknown-unknown
+          rustc --version
+      - name: Native Rust tests and deterministic WASM
+        run: |
+          set -euo pipefail
+          cargo test --locked --offline
+          sh build-rust.sh
+          sha256sum -c runtime.sha256
+          node tests/node.mjs
+      - name: Lockfile-based browser dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install playwright install --with-deps ${{ matrix.engine }}
+      - name: Actual Worker qualification
+        env:
+          AB_ENGINES: ${{ matrix.engine }}
+        run: |
+          set -o pipefail
+          node tests/browser.mjs | tee result-${{ matrix.engine }}.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rc120-${{ matrix.engine }}
+          path: |
+            result-*.json
+            dist/runtime.wasm
+          if-no-files-found: error
