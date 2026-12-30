@@ -1,0 +1,103 @@
+{
+  "schema": "abp.rc140.source.1",
+  "localStandaloneSHA256": "fdf139e315c91646212b07041ee23f505003da0123d448909d83a84597a82e1b",
+  "scope": "Published source manifest; HTML digest declared by local build, not hosted rebuilt HTML",
+  "files": [
+    {
+      "path": "qualification/rc140/interop/profile.js",
+      "sha256": "f1aa4ec93b1aef67d731d68eedcc9f76aeadad02b5d7c41dde6bee1972565c5f"
+    },
+    {
+      "path": "qualification/rc140/interop/transport.cjs",
+      "sha256": "203a3cd54a0c53ab1db60ce11e766209e411af24077a03a10378169f48a4a2b6"
+    },
+    {
+      "path": "qualification/rc140/native/build-probe.sh",
+      "sha256": "22a9495352a621f9d028a9481dcc61c8960bdeed3419363f395f6c654924e67a"
+    },
+    {
+      "path": "qualification/rc140/native/build.sh",
+      "sha256": "f04ec085ee549586df05a35dd920934286f8c0edaf563dbaf776917fa2de1243"
+    },
+    {
+      "path": "qualification/rc140/native/probe.c",
+      "sha256": "b9d41b70392d57d93a90b803399a127341699a416757279989a8e05dba3ff282"
+    },
+    {
+      "path": "qualification/rc140/native/tool.c",
+      "sha256": "4855f3deca5dbad8ca85e694f568947ea7b11103416ac520c0e332a03978890e"
+    },
+    {
+      "path": "qualification/rc140/server/gateway-core.js",
+      "sha256": "076f7a236f56fcdfe2c66dd9fc6262f4d5d71b73a60db2dbb47327a5bd3f3749"
+    },
+    {
+      "path": "qualification/rc140/server/mcp-client.cjs",
+      "sha256": "fac3317f8c9863ded0d31efda7c609d0adc299089471a7c1ef36fc8498938d14"
+    },
+    {
+      "path": "qualification/rc140/server/mcp.cjs",
+      "sha256": "39ae372f1cd012d958e90285f3cb7f44e03fd02b3a0759677c1af719fc2d7c15"
+    },
+    {
+      "path": "qualification/rc140/server/runner.cjs",
+      "sha256": "9e62d0603f7a237632d20c16c57567f7d27dba418aa79576a96b8def32247b11"
+    },
+    {
+      "path": "qualification/rc140/server/server.cjs",
+      "sha256": "3f47889132a11f72a63d58eda0ae36ac4798984df4b21444b8558ead9b56fb58"
+    },
+    {
+      "path": "qualification/rc140/server/tier2-verify.js",
+      "sha256": "5fdaa517ee0b61bb5202cdbb596e9f7fd2cbe856552d1d44213c45d976472487"
+    },
+    {
+      "path": "qualification/rc140/server/tier2.cjs",
+      "sha256": "33804f9a3c3bba4a80884def311bcfa67f88c824b8126eb3d1604e95d977e5a5"
+    },
+    {
+      "path": "qualification/rc140/server/trust.js",
+      "sha256": "be8e9320052c3dbf34b9b2b0b583dd7862395f1bfbc029ac78025e04bd95cf21"
+    },
+    {
+      "path": "qualification/rc140/src/identity/federated-passport.cjs",
+      "sha256": "36126ec562e881dba9c57662ac513c3eeb6277db32893fdb11df94dde2c55de4"
+    },
+    {
+      "path": "qualification/rc140/src/interop/live-commerce-adapter.cjs",
+      "sha256": "fb6ece29c19be32decf3a6afb8c55658779f42c31f88100a4a42acabe02f0034"
+    },
+    {
+      "path": "qualification/rc140/src/sandbox/cli.ts",
+      "sha256": "327d657ff4fdf24c9479815b72d55fdb407b066c31a801dbde1cc95606ce50e2"
+    },
+    {
+      "path": "qualification/rc140/src/sandbox/native-bridge.ts",
+      "sha256": "a1413232b76ea36049f8ce304e8fa64c7fc635ff641fc6ca5f433ec3894fcd35"
+    },
+    {
+      "path": "qualification/rc140/src/sandbox/vendor/LICENSE",
+      "sha256": "09ed6717912f408da29e15b55170cd56c9658218a540b7c72e70909b9101274c"
+    },
+    {
+      "path": "qualification/rc140/src/sandbox/vendor/tier2-os-isolation.ts",
+      "sha256": "1307a879dd7198b7b5aff74c824ec87295d7e5ec63e2dc21543b74a1854271b6"
+    },
+    {
+      "path": "qualification/rc140/tests/tier2-gateway.cjs",
+      "sha256": "a0a60121e3e8358a56d4fa6088218af202337a5a06f06c89a628ab87b99aa281"
+    },
+    {
+      "path": "qualification/rc140/tests/tier2-qualify.ts",
+      "sha256": "2ebb69f1169235b10d0b58664d1c0f112df6fdbf85911b1c4e8db384d6705992"
+    },
+    {
+      "path": "qualification/rc140/tools/reviewer.cjs",
+      "sha256": "5a228618695962b0c59c8a6cd607ff36a0aa7c1e250b7c7146af7dc0fdc8e78c"
+    },
+    {
+      "path": "qualification/rc140/tools/setup.cjs",
+      "sha256": "e855a32c32fff8df81bffff0f84c58f754214047ce207a8f0c536d2192872d34"
+    }
+  ]
+}

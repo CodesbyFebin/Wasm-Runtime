@@ -1,0 +1,85 @@
+name: RC140 Tier-2 and release source custody
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tier2-gateway:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: "24.24.0"}
+      - run: node --version && sudo apt-get update && sudo apt-get install -y bubblewrap libssl-dev zlib1g-dev libzstd-dev
+      - name: Actual native bridge and governed gateway
+        working-directory: qualification/rc140
+        run: |
+          mkdir -p evidence
+          sh native/build.sh
+          sh native/build-probe.sh
+          node tests/tier2-gateway.cjs evidence/gateway.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with: {name: rc140-gateway, path: qualification/rc140/evidence/gateway.json, if-no-files-found: error}
+  tier2-os:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: "24.24.0"}
+      - run: sudo apt-get update && sudo apt-get install -y bubblewrap libssl-dev zlib1g-dev libzstd-dev
+      - name: Mandatory successful isolation, no fallback
+        working-directory: qualification/rc140
+        run: |
+          mkdir -p evidence
+          sh native/build.sh
+          sh native/build-probe.sh
+          node tests/tier2-qualify.ts
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with: {name: rc140-tier2-os, path: qualification/rc140/evidence/local-qualification.json, if-no-files-found: error}
+  branded-extension:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [chrome, msedge]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - run: npm ci --ignore-scripts --no-audit --no-fund && npx --no-install playwright install --with-deps ${{ matrix.channel }}
+      - run: node qualification/tests/lifecycle.cjs ${{ matrix.channel }} branded-result.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with: {name: rc140-branded-${{ matrix.channel }}, path: branded-result.json, if-no-files-found: warn}
+  source-provenance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - name: Verify actual published source bytes
+        run: |
+          python3 -c 'import json,hashlib,pathlib; m=json.load(open("rc140-source-manifest.json")); assert all(hashlib.sha256(pathlib.Path(f["path"]).read_bytes()).hexdigest()==f["sha256"] for f in m["files"]); print("Manifest source files verified:",len(m["files"]))'
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be
+        with:
+          subject-path: rc140-source-manifest.json
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify rc140-source-manifest.json --repo "${{ github.repository }}" --format json > rc140-source-provenance.json
+          python3 -c 'import json; d=json.load(open("rc140-source-provenance.json")); assert isinstance(d,list) and len(d)>0; print("Actual source manifest provenance verified:",len(d))'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with: {name: rc140-source-provenance, path: rc140-source-provenance.json, if-no-files-found: error}
