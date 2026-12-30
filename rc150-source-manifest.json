@@ -1,0 +1,19 @@
+{
+  "schema": "abp.source-manifest.1",
+  "scope": "Published RC150 additions, not final HTML/ZIP provenance",
+  "localStandaloneDigestDeclaredOnly": "542b361f49e6bf60c25281da249838088044e6d2e48686b6cd74f7d9315ea826",
+  "files": [
+    {
+      "path": ".github/workflows/rc150.yml",
+      "sha256": "790716494ce974506119f9169dc2903bad027feeb79766312c22895e06815a85"
+    },
+    {
+      "path": "qualification/tests/rc150-idle.cjs",
+      "sha256": "64a53aa92cf7cdd9ce7daa8901bc03e63d0abfe053db62f1c5dc4dd61104d325"
+    },
+    {
+      "path": "qualification/rc150/rc150-ui.js",
+      "sha256": "93365e7aee0aa12faa809026da7cf1d3fc94a0897ab56dcbf4d40f38ac212acf"
+    }
+  ]
+}

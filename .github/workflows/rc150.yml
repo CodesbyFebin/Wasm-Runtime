@@ -1,0 +1,53 @@
+name: RC150 actual branded idle and source provenance
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  idle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [chromium, msedge, chrome]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: "24.24.0"}
+      - run: npm ci --ignore-scripts --no-audit --no-fund && npx --no-install playwright install --with-deps ${{ matrix.channel }}
+      - name: Observe natural suspension, signed revocation and approved outcome
+        env:
+          CHANNEL: ${{ matrix.channel }}
+        run: |
+          case "$CHANNEL" in
+            msedge) export AB_IDLE_BROWSER=/opt/microsoft/msedge/msedge ;;
+            chrome) export AB_IDLE_BROWSER=/opt/google/chrome/chrome ;;
+          esac
+          node qualification/tests/rc150-idle.cjs rc150-idle.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with: {name: "rc150-idle-${{ matrix.channel }}", path: rc150-idle.json, if-no-files-found: warn}
+  source-provenance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - run: python3 -c 'import json,hashlib,pathlib; m=json.load(open("rc150-source-manifest.json")); assert all(hashlib.sha256(pathlib.Path(f["path"]).read_bytes()).hexdigest()==f["sha256"] for f in m["files"]); print("Manifest source files verified:",len(m["files"]))'
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be
+        with:
+          subject-path: rc150-source-manifest.json
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh attestation verify rc150-source-manifest.json --repo "${{ github.repository }}" --format json > rc150-source-provenance.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with: {name: rc150-source-provenance, path: rc150-source-provenance.json, if-no-files-found: error}
