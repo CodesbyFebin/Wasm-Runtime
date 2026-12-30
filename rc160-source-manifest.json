@@ -1,0 +1,71 @@
+{
+  "schema": "abp.rc160.qualification-kit.1",
+  "scope": "Hosted qualification source subset, not final application",
+  "files": [
+    {
+      "path": ".github/workflows/rc160.yml",
+      "bytes": 3188,
+      "sha256": "b067cec507188989e6d5aedfc82d2b332d1606c98d7e68aaa30efa839ded35d7"
+    },
+    {
+      "path": "qualification/tests/rc160-idle.cjs",
+      "bytes": 10558,
+      "sha256": "383fab0a55eef159cd461f0c03d86d238d36703c3fe044b52e7e207fd6fc8ed0"
+    },
+    {
+      "path": "qualification/rc160/package-kit.py",
+      "bytes": 870,
+      "sha256": "39b7d0edb1245a67de878ea2372f51869f1dc4e4942b5a0e769369c7add87f41"
+    },
+    {
+      "path": "qualification/extension/content-script.js",
+      "bytes": 629,
+      "sha256": "150191eb3c3472f246763499cfcd1c6f15be8253922a246fda659d062bfee5db"
+    },
+    {
+      "path": "qualification/extension/dom-guard.js",
+      "bytes": 2274,
+      "sha256": "b5447fe1b245f6a1ba33f96a16eb74d7b28d44a833a7204266e9b670290fee0c"
+    },
+    {
+      "path": "qualification/extension/gateway-core.js",
+      "bytes": 6204,
+      "sha256": "076f7a236f56fcdfe2c66dd9fc6262f4d5d71b73a60db2dbb47327a5bd3f3749"
+    },
+    {
+      "path": "qualification/extension/journal.js",
+      "bytes": 5136,
+      "sha256": "10897e1e3c53b4852e491491d73cc58f3457e15ed35c1b8ed64d90eb662c95da"
+    },
+    {
+      "path": "qualification/extension/manifest.json",
+      "bytes": 712,
+      "sha256": "91750ed048dfaf4d80b278e79b47e91cb0465cc75da0dab0a50b9cbd49a0c6e0"
+    },
+    {
+      "path": "qualification/extension/network.js",
+      "bytes": 1451,
+      "sha256": "904abf0adb238b6e03aef784a6c9f115cd84b1f0639719ca43f80b1a463095ab"
+    },
+    {
+      "path": "qualification/extension/popup.css",
+      "bytes": 1377,
+      "sha256": "979201fd9528f8ddf3623fb1993c4ead7cc5e5a1092252fb8a552336cc204409"
+    },
+    {
+      "path": "qualification/extension/popup.html",
+      "bytes": 2042,
+      "sha256": "4d57eb5e3d0c3b38a489151ff613330672404fe0fa29cbd520ee79f707eb0630"
+    },
+    {
+      "path": "qualification/extension/popup.js",
+      "bytes": 1916,
+      "sha256": "c21428240a4a377982e3028b92ff0092b2a9d8f6a7c520e9713e60cb1fa70730"
+    },
+    {
+      "path": "qualification/extension/service-worker.js",
+      "bytes": 8674,
+      "sha256": "6c933d8495d2e5943ee80b2701ae33ff6fbc372e6c1db7e691b4bd639187405d"
+    }
+  ]
+}

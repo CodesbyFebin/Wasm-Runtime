@@ -1,0 +1,71 @@
+name: RC160 Chrome external CRX and native qualification
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  branded-chrome:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: "24.24.0"}
+      - run: npm ci --ignore-scripts --no-audit --no-fund && npx --no-install playwright install --with-deps chrome
+      - name: Actual signed local CRX external installation, no sideload flag
+        env:
+          AB_CHROME_EXTERNAL: '1'
+          AB_IDLE_BROWSER: /opt/google/chrome/chrome
+        run: xvfb-run -a node qualification/tests/rc160-idle.cjs rc160-chrome.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with: {name: rc160-branded-chrome, path: rc160-chrome.json, if-no-files-found: warn}
+  native:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: "24.24.0"}
+      - run: sudo apt-get update && sudo apt-get install -y bubblewrap libssl-dev zlib1g-dev libzstd-dev
+      - working-directory: qualification/rc140
+        run: |
+          mkdir -p evidence
+          sh native/build.sh
+          sh native/build-probe.sh
+          node tests/tier2-qualify.ts
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with: {name: "rc160-native-${{ matrix.os }}", path: qualification/rc140/evidence/local-qualification.json, if-no-files-found: warn}
+  kit-provenance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - name: Reproducibly package exact qualification source kit
+        run: python3 qualification/rc160/package-kit.py rc160-qualification-kit.zip
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be
+        with:
+          subject-path: rc160-qualification-kit.zip
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify rc160-qualification-kit.zip --repo "${{ github.repository }}" --format json > rc160-kit-provenance.json
+          sha256sum rc160-qualification-kit.zip
+          python3 -c 'import json; a=json.load(open("rc160-kit-provenance.json")); assert isinstance(a,list) and a; print("Actual kit provenance verified:",len(a))'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with: {name: rc160-kit-provenance, path: "rc160-qualification-kit.zip\nrc160-kit-provenance.json", if-no-files-found: error}
