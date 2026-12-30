@@ -19,3 +19,6 @@ No purchase, external website interaction or payment is required. The legacy RC1
 
 ## Installed extension test
 The optional hosted qualification uses the existing governed extension source under qualification/extension, with only loopback HTTPS test permission. It is not a store submission or branded Edge/Chrome certification.
+
+## RC130 infrastructure qualification
+Actual ephemeral PostgreSQL TLS/SCRAM, role isolation and recovery; unprivileged Bubblewrap canaries; uninstrumented MV3 idle/wake; public builder provenance. A failed or blocked test remains a gate, and builder provenance is not independent release custody. These fixtures use only authorized loopback data.

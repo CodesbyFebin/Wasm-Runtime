@@ -1,0 +1,80 @@
+name: RC130 infrastructure gates
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - name: Actual PostgreSQL installation
+        run: |
+          if ! compgen -G '/usr/lib/postgresql/*/bin/initdb' >/dev/null; then sudo apt-get update && sudo apt-get install -y postgresql; fi
+          echo "ABP_PG_BIN=$(dirname "$(find /usr/lib/postgresql -name initdb -type f | sort -V | tail -1)")" >> "$GITHUB_ENV"
+      - name: TLS SCRAM role RLS restart and recovery
+        run: python3 qualification/postgres/qualify.py postgres-result.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with: {name: postgres-evidence, path: postgres-result.json, if-no-files-found: error}
+  bubblewrap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - name: Install actual bubblewrap
+        run: |
+          command -v bwrap || (sudo apt-get update && sudo apt-get install -y bubblewrap)
+          bwrap --version
+      - name: Unprivileged namespace canaries
+        run: python3 qualification/native/isolation.py isolation-result.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with: {name: isolation-evidence, path: isolation-result.json, if-no-files-found: error}
+  natural-idle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install playwright install --with-deps chromium
+      - name: Natural worker timeout and navigation wake
+        run: node qualification/tests/idle.cjs idle-result.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with: {name: natural-idle-evidence, path: idle-result.json, if-no-files-found: error}
+  builder-provenance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - name: Reproduce exact WASM subject
+        run: |
+          rustup toolchain install 1.85.0 --profile minimal --target wasm32-unknown-unknown
+          sh build-rust.sh
+          sha256sum -c runtime.sha256
+      - name: Builder provenance (not an independent reviewer)
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be
+        with:
+          subject-path: dist/runtime.wasm
+      - name: Verify published attestation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify dist/runtime.wasm --repo "${{ github.repository }}" --format json > provenance-verify.json
+          python3 -c 'import json; d=json.load(open("provenance-verify.json")); assert isinstance(d,list) and len(d)>0; print("Actual builder provenance verified:",len(d))'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with: {name: builder-provenance-evidence, path: provenance-verify.json, if-no-files-found: error}
