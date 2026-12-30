@@ -9,7 +9,7 @@
     },
     {
       "path": "qualification/tests/rc150-idle.cjs",
-      "sha256": "64a53aa92cf7cdd9ce7daa8901bc03e63d0abfe053db62f1c5dc4dd61104d325"
+      "sha256": "df9bf4d05130c5521a9f15dbab2ae648c6b003f8587b901753aca57f8c2a6a12"
     },
     {
       "path": "qualification/rc150/rc150-ui.js",

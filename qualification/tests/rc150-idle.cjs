@@ -7,7 +7,7 @@ fs.cpSync(path.resolve(__dirname,'../extension'),extension,{recursive:true});
 const mf=path.join(extension,'manifest.json'),m=JSON.parse(fs.readFileSync(mf));m.host_permissions=['https://127.0.0.1/*'];fs.writeFileSync(mf,JSON.stringify(m));
 const key=path.join(tmp,'key'),cert=path.join(tmp,'cert');cp.execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout',key,'-out',cert,'-days','1','-subj','/CN=127.0.0.1','-addext','subjectAltName=IP:127.0.0.1'],{stdio:'ignore'});
 const spki=crypto.createHash('sha256').update(new crypto.X509Certificate(fs.readFileSync(cert)).publicKey.export({type:'spki',format:'der'})).digest('base64');
-let child,ws,server=https.createServer({key:fs.readFileSync(key),cert:fs.readFileSync(cert)},(q,r)=>{r.setHeader('Content-Type','text/html');r.end('<!doctype html><title>RC150 local fixture</title><textarea data-abp-target="note">initial</textarea>')});
+let child,ws,server=https.createServer({key:fs.readFileSync(key),cert:fs.readFileSync(cert)},(q,r)=>{r.setHeader('Content-Type','text/html');r.end('<!doctype html><title>RC150 local fixture</title><textarea data-abp-target="note" autocomplete="off">initial</textarea>')});
 async function until(fn,ms){let end=Date.now()+ms;while(Date.now()<end){let x=await fn();if(x)return x;await wait(500)}throw Error('OBSERVATION_TIMEOUT')}
 function check(v,s){assert.ok(v,s);result.checks.push(s)}
 (async()=>{try{
