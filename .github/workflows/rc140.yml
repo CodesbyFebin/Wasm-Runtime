@@ -58,7 +58,7 @@ jobs:
       - run: node qualification/tests/lifecycle.cjs ${{ matrix.channel }} branded-result.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
-        with: {name: rc140-branded-${{ matrix.channel }}, path: branded-result.json, if-no-files-found: warn}
+        with: {name: "rc140-branded-${{ matrix.channel }}", path: branded-result.json, if-no-files-found: warn}
   source-provenance:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
