@@ -2,7 +2,7 @@
 """Disposable actual PostgreSQL TLS/SCRAM instance; no production data."""
 import os, subprocess as sp, tempfile, pathlib, socket, secrets, json, sys, shutil, hashlib
 root=pathlib.Path(__file__).resolve().parent
-report={'status':'FAIL','scope':'Actual disposable PostgreSQL TLS/SCRAM, RLS, append-only digest journal, restart and logical recovery; not HA','checks':[]}
+report={'status':'FAIL','scope':'Actual disposable PostgreSQL TLS/SCRAM, RLS, append-only digest journal, restart and AES-256-GCM encrypted logical recovery; not HA','checks':[]}
 def check(v,n):
     if not v: raise AssertionError(n)
     report['checks'].append(n)
@@ -56,8 +56,18 @@ with tempfile.TemporaryDirectory(prefix='abp-pg-') as t:
         check(json.loads(cli('abp_a','lookup','c'*48).stdout)==[],'Actual transaction rollback')
         ctl('stop');started=False;ctl('start');started=True
         check(json.loads(cli('abp_a','lookup',id).stdout)==[digest],'Durable restart')
-        dump=t/'backup.sql';run([bin('pg_dump'),'-f',dump],env(db='trustdb'))
-        sql('CREATE DATABASE recovered;');sql(dump.read_text(),db='recovered')
+        dump=run([bin('pg_dump')],env(db='trustdb')).stdout
+        key=t/'backup.key';key.write_bytes(secrets.token_bytes(32));key.chmod(0o600)
+        wrong=t/'wrong.key';wrong.write_bytes(secrets.token_bytes(32));wrong.chmod(0o600)
+        sealed=t/'backup.abpg';backup=root/'backup.cjs'
+        run(['node',backup,'seal',key,'-',sealed],input=dump)
+        check(sealed.read_bytes().startswith(b'ABPG1') and dump.encode() not in sealed.read_bytes(),'Actual encrypted PostgreSQL backup')
+        check(run(['node',backup,'open',wrong,sealed,'-'],ok=False).returncode!=0,'Wrong recovery key refused')
+        tampered=t/'tampered.abpg';bad=bytearray(sealed.read_bytes());bad[-1]^=1;tampered.write_bytes(bad)
+        check(run(['node',backup,'open',key,tampered,'-'],ok=False).returncode!=0,'Tampered backup refused')
+        restored=run(['node',backup,'open',key,sealed,'-']).stdout
+        check(restored==dump,'Authenticated decrypt matches actual pg_dump')
+        sql('CREATE DATABASE recovered;');sql(restored,db='recovered')
         check(json.loads(cli('abp_audit','lookup',id,db='recovered').stdout)==[digest,other],'Actual logical backup and restore')
         check(json.loads(cli('abp_b','lookup',id,db='recovered').stdout)==[other],'Restored tenant isolation')
         report['status']='PASS'
