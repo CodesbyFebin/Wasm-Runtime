@@ -1,0 +1,23 @@
+name: Verify RC310 reviewer identity
+on:
+  push:
+    branches: [qualification/rc310-reviewer, qualification/rc310]
+  workflow_dispatch:
+permissions: {contents: read, deployments: read, actions: read}
+jobs:
+  identity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - name: Verify bot, repository and owner against GitHub
+        run: python3 -IB plans/reviewer.py --identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Check the production environment without deploying
+        run: python3 -IB plans/reviewer.py --environment
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Verify Ed25519 interoperability and rejection paths
+        run: python3 -IB plans/reviewer-tests.py

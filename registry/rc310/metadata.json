@@ -1,0 +1,95 @@
+{
+  "name": "wasm-runtime",
+  "version": "0.1.0-rc310",
+  "description": "Bounded zero-import core WebAssembly policy runtime for Agentic Browser RC310",
+  "license": "NOASSERTION",
+  "repository": "https://github.com/CodesbyFebin/Wasm-Runtime",
+  "branch": "qualification/rc310",
+  "build": {
+    "rust": "1.85.0",
+    "target": "wasm32-unknown-unknown",
+    "flags": [
+      "--edition=2021",
+      "--target",
+      "wasm32-unknown-unknown",
+      "--crate-type",
+      "cdylib",
+      "-C",
+      "opt-level=z",
+      "-C",
+      "panic=abort",
+      "-C",
+      "lto=yes",
+      "-C",
+      "codegen-units=1",
+      "-C",
+      "strip=symbols",
+      "-C",
+      "link-arg=-zstack-size=4096",
+      "-C",
+      "link-arg=--initial-memory=65536",
+      "-C",
+      "link-arg=--max-memory=65536"
+    ],
+    "imports": [],
+    "exports": [
+      {
+        "name": "memory",
+        "kind": "memory"
+      },
+      {
+        "name": "admit",
+        "kind": "function"
+      },
+      {
+        "name": "approve",
+        "kind": "function"
+      },
+      {
+        "name": "add",
+        "kind": "function"
+      },
+      {
+        "name": "admit_checked",
+        "kind": "function"
+      },
+      {
+        "name": "input_ptr",
+        "kind": "function"
+      },
+      {
+        "name": "input_limit",
+        "kind": "function"
+      },
+      {
+        "name": "crc32",
+        "kind": "function"
+      },
+      {
+        "name": "__data_end",
+        "kind": "global"
+      },
+      {
+        "name": "__heap_base",
+        "kind": "global"
+      }
+    ],
+    "initial_memory_pages": 1,
+    "max_memory_pages": 1,
+    "input_limit": 4096,
+    "source": "src/lib.rs"
+  },
+  "qualification": {
+    "browser_targets": [
+      "Google Chrome 159.0.8154.112",
+      "Edge 159.0.4402.72",
+      "Chromium 151.0.7922.34",
+      "Firefox 153.0",
+      "WebKit 26.5",
+      "Blood Browser 0.1.14"
+    ],
+    "results": "62 module contexts and 484 WASM checks per target in the RC310 archive",
+    "ci_run": "https://github.com/CodesbyFebin/Wasm-Runtime/actions/runs/52947755705",
+    "production": false
+  }
+}

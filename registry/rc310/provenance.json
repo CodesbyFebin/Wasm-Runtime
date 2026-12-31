@@ -1,0 +1,13 @@
+{
+  "source_sha": "384022ad7450ee7ba8c1f09681f7152e652a0860",
+  "build_command": "sh build-rust.sh",
+  "build_runner": "github-actions/ubuntu-24.04",
+  "ci_run": "https://github.com/CodesbyFebin/Wasm-Runtime/actions/runs/52947755705",
+  "archive_sha256": "a0cd900b57b64499c111e52dbf64d4ea04b20dfc58140d9b7b2c54504288fb19",
+  "archive": "Agentic-Browser-Ultimate-11.0-MAX-RC310-FULLSTACK.zip",
+  "wasm_sha256": "3edea491e46527d134eaa2a814ff342cafe36bb6122099af84f7abf3998c5410",
+  "signed_by": null,
+  "signed_at": null,
+  "reviewer_status": "unverified",
+  "scope": "Historical RC310 distribution. Builder provenance does not sign the full archive."
+}

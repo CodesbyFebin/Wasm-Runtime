@@ -1,0 +1,10 @@
+import '../plans/generate-index.mjs';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const load=f=>readFileSync(new URL('./'+f,import.meta.url)),m=JSON.parse(load('index.json')).packages[0];
+assert.equal(m.status,'qualified');assert.equal(m.production_qualified,false);
+assert(load('rc310/package.blood').toString().includes(m.sha256));
+const w=new WebAssembly.Module(load(m.path));assert.deepEqual(WebAssembly.Module.imports(w),[]);
+const r=new WebAssembly.Instance(w).exports;assert.equal(r.memory.buffer.byteLength,65536);assert.equal(r.input_limit(),4096);
+for(let mask=0;mask<128;mask++)for(let v=0;v<128;v++)for(const flag of [0,1])assert.equal(r.admit_checked(mask,v,flag),+(flag===1&&v!==0&&(v&mask)===v));
+console.log(m.sha256,'32768 policy combinations verified. Blood metadata hash checked. No Blood compile claim.');
