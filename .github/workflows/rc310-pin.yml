@@ -1,0 +1,37 @@
+name: RC310 upstream binary provenance
+on:
+  push:
+    branches: [qualification/rc310]
+    paths: [.github/workflows/rc310-pin.yml]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check official release and checksums without executing any downloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://api.github.com/repos/context-dot-dev/blood-browser/releases/latest -o metadata.json
+          tag=$(jq -r .tag_name metadata.json)
+          [[ "$tag" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "$tag"
+          a=blood-browser-linux-x64.gz
+          for item in "$a" SHA256SUMS; do
+            curl --proto '=https' --proto-redir '=https' -fLsS --retry 2 "https://github.com/context-dot-dev/blood-browser/releases/download/$tag/$item" -o "$item"
+            digest=$(jq -r --arg name "$item" '.assets[] | select(.name == $name) | .digest' metadata.json)
+            test "sha256:$(sha256sum "$item" | cut -d' ' -f1)" = "$digest"
+          done
+          grep -Fx "$(sha256sum "$a")" SHA256SUMS
+          gzip -dc "$a" | sha256sum
+          jq '{tag_name,html_url,created_at,published_at,assets:[.assets[]|{name,size,digest}]}' metadata.json > upstream.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: blood-linux-x64-release
+          path: |
+            upstream.json
+            SHA256SUMS
+            blood-browser-linux-x64.gz
+          compression-level: 0
