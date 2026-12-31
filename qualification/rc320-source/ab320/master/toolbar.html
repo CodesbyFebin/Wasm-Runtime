@@ -1,0 +1,108 @@
+<div id="fabric320" style="display:block;flex:none;position:relative;z-index:4900"></div>
+<script>
+(()=>{
+'use strict';
+const host=document.getElementById('fabric320'),root=host.attachShadow({mode:'open'}),cfg=@@CONFIG@@;
+root.innerHTML=`<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:host{color:#edf4ff;font:13px/1.45 system-ui,sans-serif;color-scheme:dark}
+nav{display:flex;height:48px;align-items:center;padding:0 15px;gap:13px;border-bottom:1px solid #323949;background:linear-gradient(110deg,#171b2c 0%,#0d101c 48%,#151222)}
+.logo{height:27px;display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:1.7px;font-weight:750;border-right:1px solid #414158;padding-right:16px}
+.logo svg{color:#69f1dc}button,input{font:inherit;color:inherit}
+button{border-radius:7px;border:1px solid transparent;background:transparent;color:#b6bed4;padding:6px 12px;cursor:pointer;font-weight:540}
+button:hover{color:white;background:#ffffff0c}button[aria-pressed=true]{color:#86ffe3;border-color:#305c5a;background:#173839}
+button:focus-visible,input:focus-visible{outline:2px solid #82e5ff;outline-offset:2px}
+#proof{border-color:#554975;color:#e1d9ff;background:#27203d}
+small{font-size:11px;color:#b4bcd0;letter-spacing:.35px;margin-left:auto}
+iframe{position:fixed;inset:48px 0 0;width:100%;height:calc(100% - 48px);border:none;background:#0d111b}
+dialog{width:min(520px,96vw);background:#101522;border:1px solid #3b425a;border-radius:16px;color:inherit;padding:26px;box-shadow:0 25px 110px #000a}
+dialog::backdrop{background:#050714cc}h2{font-size:21px;margin:4px 0 8px}p,details{color:#b4bfd6;overflow-wrap:anywhere}
+label{display:block;margin:14px 0 4px}input{width:100%;padding:10px;border-radius:7px;border:1px solid #343c50;background:#0a0d16}
+code{color:#98e8dd;overflow-wrap:anywhere}summary{cursor:pointer}#check{background:#75e3d0;color:#061322}
+footer{display:flex;gap:6px;margin-top:19px}output{display:block;margin-top:12px;color:#ffce8b}
+@media(max-width:780px){.wide,small{display:none}nav{gap:4px;padding:0 8px}.logo{padding-right:9px}.logo svg{width:19px}button{padding:6px 8px;font-size:12px}#proof{margin-left:auto}}
+</style>
+<nav aria-label="Master workspace"><span class="logo" title="Agentic Browser · Trust OS RC320"><svg width="24" height="26" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 22 6v7q-1 7-10 11Q3 20 2 13V6Z"/><path d="m7 12 4 4 6-7"/></svg><span class="wide">TRUST OS</span></span>
+<button id="classic" aria-pressed="true">Original<span class="wide"> · 31</span></button>
+<button id="compact" aria-pressed="false">Compact<span class="wide"> · 31</span></button>
+<small>RC320 &nbsp; / &nbsp; Standalone &nbsp; · &nbsp; Local only</small>
+<button id="proof">Verify<span class="wide"> receipts</span></button></nav>
+<iframe id="frame" hidden title="Compact Trust OS"></iframe>
+<dialog id="verify"><small>PROOF EXCHANGE &nbsp; / &nbsp; RC320</small><h2>Verify a receipt chain</h2>
+<p>Use the JSON export from the full-stack Review desk. Enter the two SHA-256 values recorded separately when the bundle was sealed. Files stay on this device.</p>
+<label for="file">Signed bundle</label><input type="file" id="file" accept=".json">
+<label for="pin">Executor key fingerprint</label><input id="pin" autocomplete="off" spellcheck="false" placeholder="64 hex characters">
+<label for="head">Expected chain head</label><input id="head" autocomplete="off" spellcheck="false" placeholder="64 hex characters">
+<footer><button id="check">Verify signatures</button><button id="close">Close</button></footer>
+<output id="result" role="status" aria-live="polite"></output>
+<details><summary>Scope and release</summary><p>Checks signatures, action and result hashes, approval timing, sequence and Merkle root. Use the server verifier to replay operations. Local keys do not prove independent custody.</p><code id="release"></code><p>Standalone mode contains both interfaces. The signed action gateway and native Blood Browser require the ZIP and a local Node server.</p></details></dialog>`;
+const el=id=>root.getElementById(id),frame=el('frame'),enc=new TextEncoder(),bytes=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+const hash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',typeof b==='string'?enc.encode(b):b)),x=>x.toString(16).padStart(2,'0')).join('');
+const ok=(yes,why)=>{if(!yes)throw Error(why)};
+let loaded=false,serial=0;
+el('release').textContent=cfg.release;
+el('proof').onclick=()=>el('verify').showModal();el('close').onclick=()=>el('verify').close();
+async function show(compact){
+ const job=++serial;
+ if(compact&&!loaded){
+  const b=bytes('@@COMPACT@@');
+  ok(await hash(b)===cfg.compact,'Compact workspace integrity failed');
+  if(job!==serial)return;
+  frame.srcdoc=new TextDecoder('utf-8',{fatal:true}).decode(b);loaded=true;
+ }
+ frame.hidden=!compact;
+ for(const child of document.body.children)if(child!==host&&!['SCRIPT','STYLE'].includes(child.tagName)){
+  if(compact&&!child.inert){child.setAttribute('data-ab320-inert','');child.inert=true}
+  if(!compact&&child.hasAttribute('data-ab320-inert')){child.inert=false;child.removeAttribute('data-ab320-inert')}
+ }
+ el('classic').setAttribute('aria-pressed',String(!compact));el('compact').setAttribute('aria-pressed',String(compact));
+}
+el('classic').onclick=()=>show(false);el('compact').onclick=()=>show(true).catch(e=>{el('verify').showModal();el('result').textContent=e.message});
+function canon(x){
+ if(x===null||['string','boolean'].includes(typeof x)||Number.isSafeInteger(x))return JSON.stringify(x);
+ if(Array.isArray(x))return '['+x.map(canon).join(',')+']';
+ ok(x&&Object.getPrototypeOf(x)===Object.prototype,'Unsupported value');
+ return '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canon(x[k])).join(',')+'}';
+}
+const digest=x=>hash(canon(x)),hex=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
+const fields=(x,n)=>ok(x&&Object.getPrototypeOf(x)===Object.prototype&&canon(Object.keys(x).sort())===canon(n.split(' ').sort()),'Invalid schema');
+async function verify(b,pin,head){
+ fields(b,'format publicKey release entries count root head');
+ ok(b.format==='ABP-RC320/1'&&b.release===cfg.release,'Wrong release');
+ ok(hex(head)&&hex(pin)&&head===b.head&&Array.isArray(b.entries)&&b.entries.length===b.count&&b.count>0&&b.count<=5000,'Invalid checkpoint or bundle size');
+ const keyMatch=/^-----BEGIN PUBLIC KEY-----\n([A-Za-z0-9+/]{59}=)\n-----END PUBLIC KEY-----\n$/.exec(b.publicKey);
+ ok(keyMatch,'Invalid key encoding');
+ const der=bytes(keyMatch[1]);ok(await hash(der)===pin,'Untrusted key');
+ const key=await crypto.subtle.importKey('spki',der,'Ed25519',false,['verify']),ids=new Set();
+ let base=0,prior='0'.repeat(64),layer=[];
+ for(const e of b.entries){
+  fields(e,'body head signature');const d=e.body;
+  fields(d,'action actionHash review revision at stages output outputHash');
+  const a=d.action,r=d.review;
+  fields(a,'id key op text cap agent session base prior release policy issued expires');
+  fields(r,'reviewer at lease until decision actionHash');
+  ok(btoa(atob(e.signature))===e.signature&&await crypto.subtle.verify('Ed25519',key,bytes(e.signature),enc.encode(canon(d))),'Invalid signature');
+  ok(await digest({body:d,signature:e.signature})===e.head&&a.prior===prior&&a.base===base&&d.revision===base+1,'Broken chain');
+  ok([a.id,r.lease,a.session,r.reviewer].every(hex)&&r.reviewer!==a.session&&r.lease!==a.id&&!ids.has(a.id)&&!ids.has(r.lease),'Duplicate or unbound lease');
+  ids.add(a.id);ids.add(r.lease);
+  ok(a.release===cfg.release&&a.policy===cfg.policy&&cfg.contracts.some(([k,op,cap])=>a.key===k&&((a.op===op&&a.cap===cap)||(a.op==='blood.read'&&a.cap===16)))&&cfg.rosters[a.key.split(':')[0]].includes(a.agent),'Unknown contract');
+  ok(r.decision==='ALLOW'&&r.actionHash===d.actionHash&&await digest(a)===d.actionHash&&await digest(d.output)===d.outputHash&&canon(d.stages)===canon(['PROPOSED','REVIEWED','AUTHORIZED','LEASED','EXECUTED','VERIFIED','SEALED']),'Action mismatch');
+  ok([a.issued,a.expires,r.at,r.until,d.at].every(Number.isSafeInteger)&&a.issued>0&&a.expires===a.issued+120000&&a.issued<=r.at&&r.at<=d.at&&r.until===Math.min(a.expires,r.at+15000)&&d.at<r.until,'Expired lease');
+  prior=e.head;base++;layer.push(await hash('leaf/'+prior));
+ }
+ while(layer.length>1){const next=[];for(let i=0;i<layer.length;i+=2)next.push(await hash('node/'+layer[i]+'/'+(layer[i+1]??layer[i])));layer=next}
+ ok(layer[0]===b.root&&prior===head,'Root mismatch');return base;
+}
+let ticket=0;const reset=()=>{ticket++;el('result').textContent='';el('check').disabled=false};
+for(const id of ['pin','head','file'])el(id).oninput=reset;
+el('check').onclick=async()=>{
+ const id=++ticket,out=el('result');el('check').disabled=true;out.textContent='Verifying…';
+ try{
+  const f=el('file').files[0];ok(f&&f.size<=16777216,'Choose a bundle up to 16 MiB');
+  const n=await verify(JSON.parse(await f.text()),el('pin').value.trim(),el('head').value.trim());
+  if(ticket===id)out.textContent=n+' signatures verified · Chain intact';
+ }catch(e){if(ticket===id)out.textContent='Rejected · '+String(e.message).slice(0,140)}
+ finally{if(ticket===id)el('check').disabled=false}
+};
+})();
+</script>
