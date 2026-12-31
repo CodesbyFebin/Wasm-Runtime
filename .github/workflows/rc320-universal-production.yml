@@ -115,7 +115,15 @@ jobs:
       - name: Execute the actual Blood MCP reader in a private network namespace
         run: |
           tar xOzf qualification/rc320-source.tar.gz ab320/ci/rebuild.sh | bash
-          node qualification/rc320/ab320/ci/native-read.mjs
+          # The guest uid cannot traverse the runner's private checkout.
+          # Stage only public files. No global permission change or private path bind.
+          stage=$(mktemp -d /tmp/ab320.XXXXXXXX)
+          trap 'rm -rf "$stage"' EXIT
+          cd qualification/rc320
+          cp --parents ab320/*.mjs ab320/ci/native-read.mjs ab320/vendor/{pin.json,blood-browser} ab320/ui/* rc260/module-map.json master/wasm-runtime/dist/runtime.wasm "$stage"
+          cp "$(command -v node)" "$stage/node"
+          chmod -R a+rX "$stage"
+          "$stage/node" "$stage/ab320/ci/native-read.mjs"
   postgres:
     runs-on: ubuntu-24.04
     steps:
