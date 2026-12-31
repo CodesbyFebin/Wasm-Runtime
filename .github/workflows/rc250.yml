@@ -1,0 +1,47 @@
+name: RC250 local devnet and runtime qualification
+on:
+  push:
+    branches: [qualification/rc250]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  actual-devnet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf
+        with: {version: v1.3.6, cache: false}
+      - run: |
+          python3 -c 'import cryptography' || (sudo apt-get update && sudo apt-get install -y python3-cryptography)
+          python3 qualification/rc250/chain/run.py | tee rc250-settlement.json
+          python3 -c 'import json; r=json.load(open("rc250-settlement.json")); assert len(r["checks"]) == 16 and r["productionQualified"] is False'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with: {name: rc250-local-devnet, path: rc250-settlement.json, if-no-files-found: error}
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - run: rustup toolchain install 1.85.0 --profile minimal --target wasm32-unknown-unknown
+      - run: |
+          cargo test --locked --offline
+          sh build-rust.sh
+          sha256sum -c runtime.sha256
+          node tests/node.mjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install playwright install --with-deps ${{ matrix.engine }}
+      - name: Actual Rust Worker browser vectors
+        env:
+          AB_ENGINES: ${{ matrix.engine }}
+        run: node tests/browser.mjs | tee result-${{ matrix.engine }}.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with: {name: rc250-runtime-${{ matrix.engine }}, path: 'result-*.json', if-no-files-found: error}
