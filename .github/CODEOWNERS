@@ -1,4 +1,10 @@
+# Changes to the trust boundary require the designated owner on a protected base branch.
 /.github/policy/ @CodesbyFebin
-/.github/workflows/ @CodesbyFebin
+/.github/workflows/promotion-gate.yml @CodesbyFebin
+/.github/workflows/review-status.yml @CodesbyFebin
+/.github/workflows/reviewer-identity.yml @CodesbyFebin
 /.github/CODEOWNERS @CodesbyFebin
 /plans/reviewer.py @CodesbyFebin
+/plans/reviewer-tests.py @CodesbyFebin
+/plans/report-review.mjs @CodesbyFebin
+/plans/app-registration-20261231.md @CodesbyFebin

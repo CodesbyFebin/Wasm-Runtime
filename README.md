@@ -8,7 +8,7 @@ The [repository registry](registry/index.json) lists the [compiled runtime](regi
 
 ## Promotion review
 
-[Registration and trust records](plans/app-registration-20261231.md) must be completed on the protected default branch before any review. A GitHub App check and an environment review are separate from release custody and operational approval. The policy fails closed until configured.
+[The registered reviewer](plans/app-registration-20261231.md) has App ID 6483278 and bot user ID 376035113. The [identity and environment audit](https://github.com/CodesbyFebin/Wasm-Runtime/actions/runs/53022119113) confirms the two identity fields have separate roles. Only the protected main policy can verify a signed decision. The independent review key remains unpinned. No promotion or release approval has been issued.
 
 ## Wasm Runtime — Agentic Browser RC120
 
