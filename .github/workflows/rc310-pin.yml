@@ -4,18 +4,21 @@ on:
     branches: [qualification/rc310]
     paths: [.github/workflows/rc310-pin.yml]
   workflow_dispatch:
-permissions: {}
+permissions: {contents: read}
 jobs:
   source:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Check official release and checksums without executing any downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsSL --retry 3 https://api.github.com/repos/context-dot-dev/blood-browser/releases/latest -o metadata.json
+          curl -fsS -H "Authorization: Bearer $GH_TOKEN" --retry 3 https://api.github.com/repos/context-dot-dev/blood-browser/releases/latest -o metadata.json
           tag=$(jq -r .tag_name metadata.json)
+          jq -r .tag_name metadata.json
           [[ "$tag" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "$tag"
           a=blood-browser-linux-x64.gz
