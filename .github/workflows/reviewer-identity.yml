@@ -3,18 +3,19 @@ on:
   push:
     branches: [qualification/rc310-reviewer, qualification/rc310]
   workflow_dispatch:
-permissions:
-  contents: read
+permissions: {contents: read, deployments: read, actions: read}
 jobs:
   identity:
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 4
     steps:
-      - name: Resolve the registered reviewer bot without issuing any checks
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - name: Verify bot, repository and owner against GitHub
+        run: python3 -IB plans/reviewer.py --identity
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          gh api 'users/rc310-reviewer%5Bbot%5D' --jq '{login,id,type,html_url}' > bot.json
-          jq -e '.type == "Bot" and .login == "rc310-reviewer[bot]" and (.id | type=="number") and .id > 0 and .id != 6483278 and .html_url == "https://github.com/apps/rc310-reviewer"' bot.json
-          jq -c . bot.json
+      - name: Check the production environment without deploying
+        run: python3 -IB plans/reviewer.py --environment
+        env:
+          GH_TOKEN: ${{ github.token }}

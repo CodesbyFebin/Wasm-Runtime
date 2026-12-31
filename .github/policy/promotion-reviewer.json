@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "enabled": true,
+  "type": "Bot",
+  "slug": "rc310-reviewer",
+  "login": "rc310-reviewer[bot]",
+  "id": 6483278,
+  "botUserId": 376035113,
+  "productionReviewer": "CodesbyFebin",
+  "productionReviewerId": 98605691,
+  "repositoryId": 1517368571,
+  "reviewerKeySha256": null,
+  "record": "plans/app-registration-20261231.md"
+}
