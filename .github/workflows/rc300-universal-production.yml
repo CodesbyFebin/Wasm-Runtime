@@ -73,7 +73,8 @@ jobs:
       - run: |
           command -v bwrap || (sudo apt-get update && sudo apt-get install -y bubblewrap)
           bwrap --version
-          python3 qualification/native/isolation.py isolation.json
+          tar xOzf qualification/rc300-source.tar.gz ab300/ci/native.py > native.py
+          python3 native.py
   postgres:
     runs-on: ubuntu-24.04
     steps:
@@ -103,7 +104,13 @@ jobs:
             msedge) export AB_IDLE_BROWSER=/opt/microsoft/msedge/msedge ;;
             chrome) export AB_IDLE_BROWSER=/opt/google/chrome/chrome ;;
           esac
-          node qualification/tests/rc150-idle.cjs idle.json
+          tar xOzf qualification/rc300-source.tar.gz ab300/ci/idle.cjs > qualification/tests/rc300-idle.cjs
+          if [ "$CHANNEL" = chrome ]; then
+            sudo apt-get update -qq && sudo apt-get install -y xdotool xvfb xauth
+            xvfb-run -a -s "-screen 0 1400x980x24" node qualification/tests/rc300-idle.cjs idle.json
+          else
+            node qualification/tests/rc300-idle.cjs idle.json
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with: {name: 'idle-${{ matrix.channel }}', path: idle.json, if-no-files-found: error}
