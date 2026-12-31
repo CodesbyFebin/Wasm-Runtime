@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: {persist-credentials: false}
       - name: Verify bot, repository and owner against GitHub
         run: python3 -IB plans/reviewer.py --identity
@@ -19,3 +19,5 @@ jobs:
         run: python3 -IB plans/reviewer.py --environment
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Verify Ed25519 interoperability and rejection paths
+        run: python3 -IB plans/reviewer-tests.py

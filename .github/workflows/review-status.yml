@@ -1,0 +1,17 @@
+name: Validate external promotion-review check
+on:
+  repository_dispatch:
+    types: [promotion-review-request]
+permissions: {contents: read, checks: read, deployments: read, actions: read}
+jobs:
+  observe:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - run: python3 -I plans/reviewer.py
+        env:
+          CANDIDATE_SHA: ${{ github.event.client_payload.candidate_sha }}
+          ARCHIVE_SHA256: ${{ github.event.client_payload.archive_sha256 }}
+          GH_TOKEN: ${{ github.token }}
