@@ -1,0 +1,20 @@
+name: Verify RC310 reviewer identity
+on:
+  push:
+    branches: [qualification/rc310-reviewer, qualification/rc310]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  identity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Resolve the registered reviewer bot without issuing any checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api 'users/rc310-reviewer%5Bbot%5D' --jq '{login,id,type,html_url}' > bot.json
+          jq -e '.type == "Bot" and .login == "rc310-reviewer[bot]" and (.id | type=="number") and .id > 0 and .id != 6483278 and .html_url == "https://github.com/apps/rc310-reviewer"' bot.json
+          jq -c . bot.json
