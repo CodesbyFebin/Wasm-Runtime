@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, firefox, webkit]
+        engine: [chromium, firefox, webkit, chrome, msedge]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with: {persist-credentials: false}
@@ -31,7 +31,12 @@ jobs:
       - name: Rust WASM in a browser worker
         env:
           AB_ENGINES: ${{ matrix.engine }}
-        run: node tests/browser.mjs > rust.json && cat rust.json
+        run: |
+          case "$AB_ENGINES" in
+            chrome) export AB_ENGINES=chromium AB_CHROMIUM=/opt/google/chrome/chrome ;;
+            msedge) export AB_ENGINES=chromium AB_CHROMIUM=/opt/microsoft/msedge/msedge ;;
+          esac
+          node tests/browser.mjs > rust.json && cat rust.json
       - name: Boot both UIs and execute the signed operation matrix
         env:
           AB_ENGINE: ${{ matrix.engine }}
@@ -62,7 +67,7 @@ jobs:
           node --version
           node --experimental-loader ./tools/node-sqlite-shim/loader.mjs --test rc270/tests/kernel.test.mjs
           if [ "${{ matrix.node }}" != "20" ]; then
-            node --test ab300/tests/*.test.mjs
+            node --test ab300/tests/*.test.mjs ab300/checks/*.test.mjs
             node ab300/differential.mjs
           fi
   isolation:
@@ -84,6 +89,7 @@ jobs:
           if ! compgen -G '/usr/lib/postgresql/*/bin/initdb' >/dev/null; then sudo apt-get update && sudo apt-get install -y postgresql; fi
           export ABP_PG_BIN="$(dirname "$(find /usr/lib/postgresql -name initdb -type f | sort -V | tail -1)")"
           python3 qualification/postgres/qualify.py pg.json
+          python3 -c 'import json; print("AB300_PG",json.dumps(json.load(open("pg.json"))))'
   mv3:
     runs-on: ubuntu-24.04
     timeout-minutes: 9
@@ -106,8 +112,8 @@ jobs:
           esac
           tar xOzf qualification/rc300-source.tar.gz ab300/ci/idle.cjs > qualification/tests/rc300-idle.cjs
           if [ "$CHANNEL" = chrome ]; then
-            sudo apt-get update -qq && sudo apt-get install -y xdotool xvfb xauth
-            xvfb-run -a -s "-screen 0 1400x980x24" node qualification/tests/rc300-idle.cjs idle.json
+            sudo apt-get update -qq && sudo apt-get install -y xdotool xvfb xauth openbox scrot
+            xvfb-run -a -s "-screen 0 1400x980x24" sh -c 'openbox >/dev/null 2>&1 & sleep 1; exec node qualification/tests/rc300-idle.cjs idle.json'
           else
             node qualification/tests/rc300-idle.cjs idle.json
           fi
