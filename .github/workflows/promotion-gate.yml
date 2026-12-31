@@ -1,0 +1,32 @@
+name: Production review prerequisites
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha: {description: 'Candidate Git SHA', type: string, required: true}
+      archive_sha256: {description: 'Exact full-stack ZIP digest', type: string, required: true}
+      reason: {description: 'Audit reason', type: string, required: true}
+permissions: {contents: read, checks: read, deployments: read, actions: read}
+env:
+  CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+  ARCHIVE_SHA256: ${{ inputs.archive_sha256 }}
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - run: python3 -I plans/reviewer.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+  human-review:
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - run: python3 -I plans/reviewer.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: echo 'Human review recorded. Separate seven-gate signed evidence review remains mandatory. No deployment.'

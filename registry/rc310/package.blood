@@ -1,0 +1,12 @@
+module agentic.runtime;
+// This companion describes the sibling runtime.wasm artifact.
+// The registry uses a JSON index and SHA-256 file digests.
+pub fn abi_version() -> u32 { 1 }
+pub fn runtime_bytes() -> u32 { 526 }
+pub fn memory_bytes() -> u32 { 65536 }
+pub fn maximum_input() -> u32 { 4096 }
+pub fn runtime_sha256() -> String {
+    let mut result = String.new();
+    result.push_str("3edea491e46527d134eaa2a814ff342cafe36bb6122099af84f7abf3998c5410");
+    result
+}

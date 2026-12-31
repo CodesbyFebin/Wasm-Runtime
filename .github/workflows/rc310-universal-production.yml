@@ -1,4 +1,4 @@
-name: RC310 six-browser qualification
+name: RC310 WASM compatibility matrix across six browser targets
 on:
   push:
     branches: [qualification/rc310]
@@ -41,6 +41,15 @@ jobs:
         env:
           AB_ENGINE: ${{ matrix.engine }}
         run: node qualification/rc310/ab310/ci/browser.mjs
+      - name: Check native protocol and raster output
+        env:
+          AB_ENGINE: ${{ matrix.engine }}
+        run: |
+          node registry/verify.mjs
+          cmp dist/runtime.wasm registry/rc310/runtime.wasm
+          node qualification/differential/browser.mjs
+          python3 -c 'from PIL import Image' || (sudo apt-get update && sudo apt-get install -y python3-pil)
+          python3 qualification/differential/diff.py "$AB_ENGINE"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -65,12 +74,18 @@ jobs:
           cp qualification/rc310/ab310/vendor/NOTICES.txt .
           node qualification/rc310/ab310/ci/blood-wasm.mjs
           node qualification/rc310/ab310/ci/blood-ui.mjs
+          node registry/verify.mjs
+          AB_ENGINE=blood node qualification/differential/browser.mjs
+          python3 -c 'from PIL import Image' || (sudo apt-get update && sudo apt-get install -y python3-pil)
+          python3 qualification/differential/diff.py blood
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: rc310-browser-blood
           path: |
             rc310-blood*.json
+            rc310-grid-*.json
+            rc310-grid-*.png
             rust.json
             NOTICES.txt
           if-no-files-found: error

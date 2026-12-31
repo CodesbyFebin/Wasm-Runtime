@@ -1,0 +1,11 @@
+{
+ "schemaVersion": 1,
+ "enabled": false,
+ "type": "Bot",
+ "slug": "rc310-reviewer",
+ "login": "rc310-reviewer[bot]",
+ "id": null,
+ "botUserId": null,
+ "productionReviewer": "CodesbyFebin",
+ "record": "plans/app-registration-20261231.md"
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-31",
+  "packages": [
+    {
+      "name": "wasm-runtime",
+      "version": "0.1.0-rc310",
+      "path": "rc310/runtime.wasm",
+      "sha256": "3edea491e46527d134eaa2a814ff342cafe36bb6122099af84f7abf3998c5410",
+      "size_bytes": 526,
+      "imports": [],
+      "exports": [
+        "memory",
+        "admit",
+        "approve",
+        "add",
+        "admit_checked",
+        "input_ptr",
+        "input_limit",
+        "crc32",
+        "__data_end",
+        "__heap_base"
+      ],
+      "target": "wasm32-unknown-unknown",
+      "rust_version": "1.85.0",
+      "build_sha": "384022ad7450ee7ba8c1f09681f7152e652a0860",
+      "status": "qualified",
+      "qualification": "Scoped WASM compatibility across six browser targets",
+      "production_qualified": false,
+      "files": {
+        "rc310/provenance.json": "658613be78102d1406eb7e9aabd2ee9f5978ac0a956a30cd3889082e1c850ae0",
+        "rc310/metadata.json": "ebf40d4d06eafb25bd493c1e8e97b605f8d140949c489e59f5b49b553cd2e7ce",
+        "rc310/package.blood": "aab2fdc88d8f9d7803b9c9403db0f9a1b1bc8e8814af089feebb71668df7a2c2",
+        "rc310/runtime.wasm.sha256": "9741d59e98436b2505348bcab8101132ed1ddebfe5cd4a537c005da24e93785f"
+      }
+    }
+  ]
+}
