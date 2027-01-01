@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {start} from '../server.mjs';
 import {open} from '../kernel.mjs';
-import {catalog,exact} from '../operations.mjs';
+import {catalog,exact,execute} from '../operations.mjs';
 function temp(t){const d=mkdtempSync(join(tmpdir(),'ab340-'));t.after(()=>rmSync(d,{recursive:true,force:true}));return d}
 const {key,op,example:text}=catalog[0],input={key,op,text,agent:'Orion'};
 test('single-use operator link, duplicate keys, session role and strict request shape',async t=>{
@@ -51,4 +51,9 @@ test('a saturated queue cannot crowd out a second session',t=>{
 });
 test('field names must match individually, including delimiters',()=>{
  assert.throws(()=>exact({'id,actionHash':1},'id,actionHash'));exact({},'')
+});
+test('structured module operations reject duplicate members even inside nested records',()=>{
+ for(const [key,text] of [['original:settings','{"theme":"light","theme":"dark"}'],['compact:openapi','{"openapi":"3.1.0","paths":{"/a":{"get":{},"get":{}}}}']]){
+   const m=catalog.find(q=>q.key===key);assert.throws(()=>execute({key,op:m.op,text},{}),/DUPLICATE_FIELD/)
+ }
 });

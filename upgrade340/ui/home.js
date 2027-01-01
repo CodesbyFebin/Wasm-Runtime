@@ -123,11 +123,49 @@ function onBoot(){
   el('checkCaption').textContent=all.filter(x=>resultKind(x[1])==='conditional').length+' conditional · '+all.filter(x=>resultKind(x[1])==='fail').length+' failed';
   el('bars').replaceChildren(...all.map(([t,s])=>{const i=document.createElement('i');i.className=resultKind(s);i.title=t+' · '+s;return i}));
   el('highlights').replaceChildren(...all.slice(0,6).map(([t,s])=>row(t,s,resultKind(s))));
-  ready=true;screen(true);el('brand').focus({preventScroll:true})
+  ready=true;screen(true);home.setAttribute('tabindex','-1');home.focus({preventScroll:true})
  }
  const observer=new MutationObserver(sync);observer.observe(boot,{attributes:true,attributeFilter:['hidden']});sync();
- const auto=()=>{if(!enter.disabled&&document.querySelector('#bootState').textContent==='READY')setTimeout(()=>{if(!boot.hidden&&!enter.disabled&&document.querySelector('#bootState').textContent==='READY'&&!boot.matches(':focus-within input:focus')&&!boot.dataset.manual)enter.click()},1200)};
+ const auto=()=>{if(!enter.disabled&&document.querySelector('#bootState').textContent==='READY')setTimeout(()=>{if(!boot.hidden&&!enter.disabled&&document.querySelector('#bootState').textContent==='READY'&&!boot.dataset.manual)enter.click()},1200)};
  new MutationObserver(auto).observe(enter,{attributes:true,attributeFilter:['disabled']});auto();
  boot.addEventListener('pointerdown',()=>boot.dataset.manual='1');boot.addEventListener('keydown',()=>boot.dataset.manual='1')
 }
 document.addEventListener('DOMContentLoaded',onBoot,{once:true});
+async function gpuProbe(){
+ const result={qualified:false,state:'UNAVAILABLE',message:'WebGPU unavailable on this device.'};
+ if(!navigator.gpu)return result;
+ let device;
+ try{
+  const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
+  if(!adapter)return result;
+  const info=adapter.info||{},deviceLabel=[info.vendor,info.architecture,info.device,info.description].filter(Boolean).join(' ');
+  const software=!!(adapter.isFallbackAdapter||info.isFallbackAdapter||/swiftshader|llvmpipe|software|lavapipe|warp|fallback|virtual|mesa offscreen/i.test(deviceLabel));
+  result.adapter=deviceLabel||'Undisclosed';result.software=software;
+  device=await adapter.requestDevice();
+  const count=16*16, size=count*4;
+  const buf=usage=>device.createBuffer({size,usage});
+  const input=buf(GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST),out=buf(GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC),read=buf(GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
+  const v=Uint32Array.from({length:count},(_,i)=>(i*13+7)%29);device.queue.writeBuffer(input,0,v);
+  const module=device.createShaderModule({code:'@group(0) @binding(0) var<storage,read> a:array<u32>; @group(0) @binding(1) var<storage,read_write> b:array<u32>; @compute @workgroup_size(8,8) fn main(@builtin(global_invocation_id) id:vec3u) { var s=0u; for(var k=0u;k<16u;k++){s+=a[id.y*16u+k]*a[k*16u+id.x];} b[id.y*16u+id.x]=s; }'});
+  const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main'}});
+  const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[input,out].map((buffer,binding)=>({binding,resource:{buffer}}))});
+  const cmd=device.createCommandEncoder(),pass=cmd.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(2,2);pass.end();
+  cmd.copyBufferToBuffer(out,0,read,0,size);device.queue.submit([cmd.finish()]);await read.mapAsync(GPUMapMode.READ);
+  const data=new Uint32Array(read.getMappedRange()).slice();read.unmap();
+  for(let i=0;i<count;i++){
+   let sum=0;for(let k=0;k<16;k++)sum+=v[(i>>4)*16+k]*v[k*16+i%16];
+   if(data[i]!==sum)return {...result,state:'MISMATCH',message:'Readback mismatch at element '+i}
+  }
+  return {...result,state:software?'SOFTWARE':'UNATTESTED',message:'256 products matched the CPU reference. '+(software?'Software adapter excluded.':'Physical hardware needs independent verification.'),sha256:await hash(data.buffer)}
+ }catch{return {...result,state:'ERROR',message:'The GPU test could not complete.'}}
+ finally{device?.destroy()}
+}
+el('gpuCheck').onclick=async()=>{
+ const b=el('gpuCheck');b.disabled=true;
+ try{
+  const probe=await gpuProbe();
+  el('recordTitle').textContent='WebGPU readback';
+  el('recordBody').replaceChildren(row('Device',probe.state,'conditional',probe.adapter||'No adapter'),row('Matrix test',probe.sha256?'MATCH':'OPEN',probe.sha256?'pass':'conditional',probe.message),row('Physical qualification','OPEN','conditional',probe.sha256||'No result digest'));
+  if(!records.open)records.showModal();
+ }finally{b.disabled=false}
+};

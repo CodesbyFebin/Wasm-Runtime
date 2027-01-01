@@ -36,3 +36,14 @@ dialog{border-color:#4a405e;background:#12111f;max-height:85dvh;overscroll-behav
 @media(max-width:650px){nav button{padding:7px 8px;font-size:12px}nav .wide,nav #proof svg{display:none}#proof{margin-left:auto}.work{padding:17px 12px}.heading{margin-bottom:15px}.search{width:auto;font-size:0;padding:9px;gap:0}.search kbd{display:none}.diagram{--height:102px;padding:2px 6px 6px}.maphead,.footnote{padding:10px 12px}#planes button{font-size:11px;gap:0}#planes button small{display:none}#planes button>svg:not(.hex){width:21px;height:21px}#agents{grid-template-columns:repeat(3,1fr);gap:6px}#agents button{font-size:12px;padding:8px 2px;gap:2px}#agents button svg{width:19px;height:19px}.links{height:75px}#policy{top:calc(var(--height) + 8px);font-size:12px;padding:8px 16px}#highlights{display:block}.proofline{flex-wrap:wrap;padding:15px 12px;gap:10px}.proofline>div{flex:1}.verify{width:100%;justify-content:center}.low>span{font-size:0}.low>span:before{content:'Agentic Browser';font-size:11px}#pinned{gap:8px}.shortcut{min-height:80px}.shortcuts .maphead{padding-top:16px}.maphead .kicker{font-size:9px}#filters{flex-wrap:wrap}#directory{padding:14px}.item small{max-width:45%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:780px){nav{gap:4px;padding:0 8px}nav small{display:none}#home .middle,.work,.shortcuts,#home .frame{min-width:0;max-width:100%}#home .work{overflow-wrap:anywhere}#home .shortcut{min-width:0}#home .diagram{overflow:hidden}}
+
+#home small,.item small,.checkrow small{margin-left:0}
+#home #planes button small,#home #agents button small{align-self:center;line-height:1.45}
+#home .checkrow span:nth-child(2),#records .checkrow span:nth-child(2){flex:1}
+#home .shortcut small{margin-top:3px}
+nav .logo{padding:0 17px 0 0}
+nav .logo[aria-pressed=true],nav .logo:hover{background:none;color:#fff}
+#home .maphead .kicker{color:#bdb9d5}
+#records small{margin-top:6px;display:block}
+@media(max-width:650px){#home #planes button small,#home #agents button small{display:none}#home .shortcut small{font-size:10px}#home .meter small,#home .local small{display:block}#directory small{display:block;font-size:10px}}
+

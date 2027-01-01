@@ -84,3 +84,23 @@ for f in ['browser','master','blood-ui','blood-wasm']:
  p.write_text(data)
 for path in (src/'tests').glob('*.test.mjs'): shutil.copy2(path,out/'tests'/path.name)
 
+# Reject ambiguous application payloads and imported checkpoints as early as requests.
+replace('server.mjs',('JSON.parse(readFileSync(process.env.AB_CHECKPOINT,"utf8"))',"strictJSON(new TextDecoder('utf-8',{fatal:true}).decode(readFileSync(process.env.AB_CHECKPOINT)))"))
+replace('operations.mjs',("const json=s=>{const a=JSON.parse(s)",s('strict.js')+"\nconst json=s=>{const a=strictJSON(s)"),("let o=json(s)","let o=json(s)"))
+replace('verify.mjs',("const b=JSON.parse(readFileSync(file,'utf8'))",s('strict.js')+"\nconst b=strictJSON(new TextDecoder('utf-8',{fatal:true}).decode(readFileSync(file)))"))
+replace('ci/browser.mjs',("const pending=page.waitForResponse","""const proposed=page.waitForResponse(x=>x.url().endsWith('/trust/propose'));
+  await panel.locator('#submit').click();assert.ok((await (await proposed).json()).id);
+  const withdrawn=page.waitForResponse(x=>x.url().endsWith('/trust/cancel'));
+  await panel.locator('#withdraw').click();assert.equal((await (await withdrawn).json()).withdrawn,true);m.withdrawn=true;
+  const pending=page.waitForResponse"""),
+  ("assert.equal(r.verified,64);","""const checkpoint=desk.waitForEvent('download');await desk.locator('#checkpoint').click();
+ const trusted=JSON.parse(readFileSync(await (await checkpoint).path()));
+ assert.deepEqual(trusted,{release,pin:pins[1],head:bundle.head,count:64});r.checkpoint=trusted.head;
+ const locked=desk.waitForResponse(x=>x.url().endsWith('/trust/logout'));await desk.locator('#lock').click();assert.equal((await (await locked).json()).closed,true);
+ await desk.locator('#connected').waitFor({state:'hidden'});r.locked=true;
+ assert.equal(r.verified,64);"""))
+replace('ci/master.mjs',("r.valid=await submit();","""await bar.locator('#file').setInputFiles({name:'ambiguous.json',mimeType:'application/json',buffer:Buffer.from('{"head":"","head":""}')});
+ await bar.locator('#check').click();
+ await bar.locator('#result').filter({hasText:'DUPLICATE_FIELD'}).waitFor();r.duplicateRejected=true;
+ r.valid=await submit();"""))
+
