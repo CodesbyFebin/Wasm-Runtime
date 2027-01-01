@@ -1,0 +1,278 @@
+name: RC350 compatibility across six browser targets and review controls
+on:
+  push:
+    branches: ['qualification/rc350*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit, chrome, msedge]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '24'}
+      - run: |
+          tar xOzf qualification/rc320-source.tar.gz ab320/ci/rebuild.sh | bash
+          cp -r upgrade350 qualification/rc320/
+          python3 qualification/rc320/upgrade350/prepare.py
+          rustup toolchain install 1.85.0 --profile minimal --target wasm32-unknown-unknown
+          cargo test --locked --offline
+          sh build-rust.sh
+          sha256sum -c runtime.sha256
+          cmp dist/runtime.wasm qualification/rc320/master/wasm-runtime/dist/runtime.wasm
+          node tests/node.mjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install playwright install --with-deps ${{ matrix.engine }}
+      - name: Rust WASM in a browser worker
+        env:
+          AB_ENGINES: ${{ matrix.engine }}
+        run: |
+          case "$AB_ENGINES" in
+            chrome) export AB_ENGINES=chromium AB_CHROMIUM=/opt/google/chrome/chrome ;;
+            msedge) export AB_ENGINES=chromium AB_CHROMIUM=/opt/microsoft/msedge/msedge ;;
+          esac
+          node tests/browser.mjs > rust.json && cat rust.json
+      - name: Boot both UIs and execute the signed operation matrix
+        env:
+          AB_ENGINE: ${{ matrix.engine }}
+        run: node qualification/rc320/ab350/ci/browser.mjs
+      - name: Open the sealed HTML directly and verify good and altered receipts
+        env:
+          AB_ENGINE: ${{ matrix.engine }}
+        run: |
+          python3 qualification/rc320/ab350/master/build.py
+          node qualification/rc320/ab350/ci/master.mjs
+      - name: Check navigation, evaluation and capability pixels
+        env:
+          AB_ENGINE: ${{ matrix.engine }}
+        run: |
+          node registry/verify.mjs
+          cmp dist/runtime.wasm registry/rc310/runtime.wasm
+          node qualification/differential/browser.mjs
+          python3 -c 'from PIL import Image' || (sudo apt-get update && sudo apt-get install -y python3-pil)
+          python3 qualification/differential/diff.py "$AB_ENGINE"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rc350-browser-${{ matrix.engine }}
+          path: |
+            rc310-grid-*.json
+            rc310-grid-*.png
+            rust.json
+            rc350-*.json
+            rc350-*.png
+          if-no-files-found: error
+  blood:
+    name: runtime (blood)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '24'}
+      - name: Check release digests, exercise both real UIs via Blood MCP and seal 62 browser captures
+        run: |
+          tar xOzf qualification/rc320-source.tar.gz ab320/ci/rebuild.sh | bash
+          cp -r upgrade350 qualification/rc320/
+          python3 qualification/rc320/upgrade350/prepare.py
+          cp qualification/rc320/ab350/vendor/NOTICES.txt .
+          node qualification/rc320/ab350/ci/blood-wasm.mjs
+          node qualification/rc320/ab350/ci/blood-ui.mjs
+          node registry/verify.mjs
+          AB_ENGINE=blood node qualification/differential/browser.mjs
+          python3 -c 'from PIL import Image' || (sudo apt-get update && sudo apt-get install -y python3-pil)
+          python3 qualification/differential/diff.py blood
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rc350-browser-blood
+          path: |
+            rc350-blood*.json
+            rc310-grid-*.json
+            rc310-grid-*.png
+            rust.json
+            NOTICES.txt
+          if-no-files-found: error
+  storage:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20,22,24]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '${{ matrix.node }}'}
+      - run: |
+          tar xOzf qualification/rc320-source.tar.gz ab320/ci/rebuild.sh | bash
+          cp -r upgrade350 qualification/rc320/
+          python3 qualification/rc320/upgrade350/prepare.py
+          cd qualification/rc320
+          node --version
+          node --experimental-loader ./tools/node-sqlite-shim/loader.mjs --test rc270/tests/kernel.test.mjs
+          if [ "${{ matrix.node }}" != "20" ]; then
+            node --test ab350/tests/*.test.mjs
+            node ab350/differential.mjs
+          fi
+  isolation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - run: |
+          command -v bwrap || (sudo apt-get update && sudo apt-get install -y bubblewrap)
+          bwrap --version
+          tar xOzf qualification/rc320-source.tar.gz ab320/ci/native.py > native.py
+          set -o pipefail
+          python3 native.py | tee native.capture
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '24'}
+      - name: Execute the actual Blood MCP reader in a private network namespace
+        run: |
+          tar xOzf qualification/rc320-source.tar.gz ab320/ci/rebuild.sh | bash
+          cp -r upgrade350 qualification/rc320/
+          python3 qualification/rc320/upgrade350/prepare.py
+          # The guest uid cannot traverse the runner's private checkout.
+          # Stage only public files. No global permission change or private path bind.
+          stage=$(mktemp -d /tmp/ab320.XXXXXXXX)
+          trap 'rm -rf "$stage"' EXIT
+          cd qualification/rc320
+          cp --parents ab350/*.mjs ab350/ci/native-read.mjs ab350/vendor/{pin.json,blood-browser} ab350/ui/* rc260/module-map.json master/wasm-runtime/dist/runtime.wasm "$stage"
+          cp "$(command -v node)" "$stage/node"
+          chmod -R a+rX "$stage"
+          set -o pipefail
+          "$stage/node" "$stage/ab350/ci/native-read.mjs" | tee "$GITHUB_WORKSPACE/isolated.capture"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with: {name: sandbox, path: '*.capture', if-no-files-found: error}
+  postgres:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - run: |
+          if ! compgen -G '/usr/lib/postgresql/*/bin/initdb' >/dev/null; then sudo apt-get update && sudo apt-get install -y postgresql; fi
+          export ABP_PG_BIN="$(dirname "$(find /usr/lib/postgresql -name initdb -type f | sort -V | tail -1)")"
+          python3 qualification/postgres/qualify.py pg.json
+          python3 -c 'import json; print("AB300_PG",json.dumps(json.load(open("pg.json"))))'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with: {name: database, path: pg.json, if-no-files-found: error}
+  mv3:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [chromium, chrome, msedge]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '24'}
+      - run: npm ci --ignore-scripts --no-audit --no-fund && npx --no-install playwright install --with-deps ${{ matrix.channel }}
+      - env:
+          CHANNEL: ${{ matrix.channel }}
+        run: |
+          case "$CHANNEL" in
+            msedge) export AB_IDLE_BROWSER=/opt/microsoft/msedge/msedge ;;
+            chrome) export AB_IDLE_BROWSER=/opt/google/chrome/chrome ;;
+          esac
+          tar xOzf qualification/rc320-source.tar.gz ab320/ci/idle.cjs > qualification/tests/rc350-idle.cjs
+          if [ "$CHANNEL" = chrome ]; then
+            sudo apt-get update -qq && sudo apt-get install -y xdotool xvfb xauth openbox scrot
+            xvfb-run -a -s "-screen 0 1400x980x24" sh -c 'openbox >/dev/null 2>&1 & sleep 1; exec node qualification/tests/rc350-idle.cjs idle.json'
+          else
+            node qualification/tests/rc350-idle.cjs idle.json
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: 'idle-${{ matrix.channel }}'
+          path: |
+            idle.json
+            chooser.png
+          if-no-files-found: error
+  devnet:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf
+        with: {version: v1.3.6, cache: false}
+      - run: |
+          python3 -c 'import cryptography' || (sudo apt-get update && sudo apt-get install -y python3-cryptography)
+          python3 qualification/rc250/chain/run.py > devnet.json
+          python3 -c 'import json; r=json.load(open("devnet.json")); assert len(r["checks"]) == 16 and r["productionQualified"] is False; print("AB300_DEVNET",json.dumps(r))'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with: {name: devnet, path: devnet.json, if-no-files-found: error}
+  builder:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - run: |
+          tar xOzf qualification/rc320-source.tar.gz ab320/ci/rebuild.sh | bash
+          cp -r upgrade350 qualification/rc320/
+          python3 qualification/rc320/upgrade350/prepare.py
+          python3 qualification/rc320/ab350/master/build.py
+          sha256sum qualification/rc320-source.tar.gz qualification/rc320/master/*html .github/workflows/rc350.yml qualification/rc320/ab350/vendor/blood-browser qualification/rc320/*-Master.html > rc350-source.sha256
+          sha256sum .github/CODEOWNERS .github/policy/promotion-reviewer.json .github/workflows/{review-status,reviewer-identity,promotion-gate}.yml plans/{app-registration-20261231.md,*.mjs,*.py} registry/{README.md,index.json,verify.mjs,rc310/*} qualification/differential/* >> rc350-source.sha256
+          find upgrade350 -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >> rc350-source.sha256
+          sha256sum .github/workflows/infrastructure.yml .github/workflows/rc140.yml .github/workflows/rc150.yml .github/workflows/rc160.yml qualification/native/ci-launcher.sh qualification/native/isolation.py qualification/rc140/src/sandbox/native-bridge.ts qualification/rc140/tests/tier2-qualify.ts qualification/tests/lifecycle.cjs qualification/tests/rc150-idle.cjs rc140-source-manifest.json rc150-source-manifest.json rc160-source-manifest.json >> rc350-source.sha256
+          cat rc350-source.sha256
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be
+        with:
+          subject-path: rc350-source.sha256
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be
+        with:
+          subject-path: qualification/rc320/Agentic-Browser-Ultimate-11.0-MAX-RC350-Master.html
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify qualification/rc320/Agentic-Browser-Ultimate-11.0-MAX-RC350-Master.html --repo "${{ github.repository }}" --format json > master-attestation.json
+          gh attestation verify rc350-source.sha256 --repo "${{ github.repository }}" --format json > builder.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rc350-builder-only
+          path: |
+            builder.json
+            master-attestation.json
+            rc350-source.sha256
+  controls:
+    runs-on: ubuntu-24.04
+    permissions: {contents: read, deployments: read, actions: read}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - name: Validate bot, protected main and production environment without promotion
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -IB plans/reviewer.py --identity > reviewer.json
+          python3 -IB plans/reviewer.py --environment
+          python3 -IB plans/protection.py > protection.json
+          cat protection.json reviewer.json
+      - name: Verify signatures over disposable test data only
+        run: |
+          python3 -IB plans/reviewer-tests.py
+          python3 -IB plans/archive-tests.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: protections
+          path: |
+            reviewer.json
+            protection.json
+          if-no-files-found: error

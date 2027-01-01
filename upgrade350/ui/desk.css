@@ -1,0 +1,11 @@
+
+#desk .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#desk .stats div{background:linear-gradient(125deg,#201b34,#0d1223);border:1px solid #453651;border-radius:12px;padding:18px;font:13px system-ui;color:#c6c4d8}
+#desk .stats b{display:block;color:#faf7ff;font:600 26px system-ui;margin-top:6px}
+#desk .stats div:nth-child(2) b{color:#68f5e0}
+#desk .cards a{transition:border-color .2s;background:radial-gradient(ellipse at 96% 100%,#134c5e,transparent 67%),#121326;border:1px solid #366075}
+#desk .cards a+a{background:radial-gradient(ellipse at 96% 100%,#462e70,transparent 67%),#191229;border-color:#59427c}
+#desk .cards a:hover{border-color:#fff}
+#desk .bar{flex-wrap:wrap}#desk #lock{margin:16px 0}#desk [hidden]{display:none!important}
+#desk :focus-visible{outline:3px solid #70f8ec;outline-offset:3px}
+@media(max-width:550px){#desk .stats div{font-size:11px;padding:10px}#desk .stats b{font-size:17px}#desk .stats{gap:5px}}

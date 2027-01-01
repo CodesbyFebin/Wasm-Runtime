@@ -79,7 +79,15 @@ export async function runTier2(input:unknown,pins:unknown,toolPath:string,probeP
  let root:string|undefined;let canary:Awaited<ReturnType<typeof startCanary>>|undefined;
  try{
   // Read and hash bytes before copying into private immutable-to-child staging.
-  const bwrap=realpathSync('/usr/bin/bwrap'), launcher=pinned(bwrap,p.bwrap);
+  const hosted=process.env.GITHUB_ACTIONS==='true'&&process.env.ABP_HOSTED_PROBE==='1';
+  const bwrap=hosted?'/usr/lib/agentic-ci350/bwrap':realpathSync('/usr/bin/bwrap'), launcher=pinned(bwrap,p.bwrap);
+  // The runner profile attaches to this root-owned path. All other callers use private staging.
+  if(hosted){
+   if(!process.getuid?.()||realpathSync(bwrap)!==bwrap)throw Error('HOSTED_PATH');
+   for(const f of ['/usr','/usr/lib','/usr/lib/agentic-ci350',bwrap]){
+    const st=lstatSync(f);if(st.uid!==0||(st.mode&0o6022)!==0)throw Error('HOSTED_MODE');
+   }
+  }
   const tool=pinned(toolPath,p.tool),probe=pinned(probePath,p.probe);
   root=mkdtempSync(join(tmpdir(),'abp-tier2-'));
   const launcherFile=join(root,'bwrap'),toolFile=join(root,'tool'),probeFile=join(root,'probe'),seccomp=join(root,'filter'),marker=join(root,'host-marker');
@@ -89,7 +97,7 @@ export async function runTier2(input:unknown,pins:unknown,toolPath:string,probeP
   try{if(!lstatSync(canary.socketPath).isSocket())return finish('EXTERNAL_REQUIRED','UNIX_CANARY_UNAVAILABLE')}catch{return finish('EXTERNAL_REQUIRED','UNIX_CANARY_UNAVAILABLE')}
   await connectControl({host:'127.0.0.1',port:canary.port});await connectControl({path:canary.socketPath});
   const baselineHits=canary.hits();if(baselineHits!==2)return finish('EXTERNAL_REQUIRED','CANARY_CONTROL_FAILED');
-  const launch=(file:string,args:string[],data='')=>execute(launcherFile,[...policy,'--ro-bind',file,'/tool','--remount-ro','/','--seccomp','3','--','/tool',...args],seccomp,data);
+  const launch=(file:string,args:string[],data='')=>execute(hosted?bwrap:launcherFile,[...policy,'--ro-bind',file,'/tool','--remount-ro','/','--seccomp','3','--','/tool',...args],seccomp,data);
   const probeResult=await launch(probeFile,[readlinkSync('/proc/self/ns/net'),readlinkSync('/proc/self/ns/pid'),marker,canary.socketPath]);
   try{
    const j=JSON.parse(probeResult.out);

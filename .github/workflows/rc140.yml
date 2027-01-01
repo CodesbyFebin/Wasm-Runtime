@@ -1,7 +1,7 @@
 name: RC140 Tier-2 and release source custody
 on:
   push:
-    branches: [main]
+    branches: [main, fix/rc350-ci]
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,6 +34,9 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with: {node-version: "24.24.0"}
       - run: sudo apt-get update && sudo apt-get install -y bubblewrap libssl-dev zlib1g-dev libzstd-dev
+      - name: Prepare pinned user-namespace launcher
+        env: {RUNNER_ENVIRONMENT: "${{ runner.environment }}"}
+        run: bash qualification/native/ci-launcher.sh
       - name: Mandatory successful isolation, no fallback
         working-directory: qualification/rc140
         run: |
@@ -55,7 +58,15 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with: {persist-credentials: false}
       - run: npm ci --ignore-scripts --no-audit --no-fund && npx --no-install playwright install --with-deps ${{ matrix.channel }}
-      - run: node qualification/tests/lifecycle.cjs ${{ matrix.channel }} branded-result.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '24'}
+      - run: |
+          if [ '${{ matrix.channel }}' = chrome ]; then
+            sudo apt-get update -qq && sudo apt-get install -y xvfb xauth
+            xvfb-run -a node qualification/tests/lifecycle.cjs chrome branded-result.json
+          else
+            node qualification/tests/lifecycle.cjs msedge branded-result.json
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with: {name: "rc140-branded-${{ matrix.channel }}", path: branded-result.json, if-no-files-found: warn}

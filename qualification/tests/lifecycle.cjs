@@ -8,7 +8,27 @@ const key=path.join(tmp,'key'),cert=path.join(tmp,'cert');cp.execFileSync('opens
 const spki=crypto.createHash('sha256').update(new crypto.X509Certificate(fs.readFileSync(cert)).publicKey.export({type:'spki',format:'der'})).digest('base64'),server=https.createServer({key:fs.readFileSync(key),cert:fs.readFileSync(cert)},(q,r)=>{r.setHeader('content-type','text/html');r.end('<!doctype html><html><body><textarea data-abp-target="note" autocomplete="off">initial</textarea><p>'+q.url+'</p></body></html>')});
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),save=()=>fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n'),check=(v,label)=>{assert.ok(v,label);report.checks.push(label);save()};
 let ctx,worker;
-async function launch(){let opts={headless:true,args:['--no-sandbox','--disable-extensions-except='+extension,'--load-extension='+extension,'--ignore-certificate-errors-spki-list='+spki],ignoreDefaultArgs:['--disable-extensions']};if(path.isAbsolute(browser)){opts.executablePath=browser;opts.env={...process.env,LD_LIBRARY_PATH:process.env.LD_LIBRARY_PATH||'/tmp/runtimeqa'}}else opts.channel=browser;ctx=await chromium.launchPersistentContext(profile,opts);worker=ctx.serviceWorkers().find(w=>w.url().startsWith('chrome-extension://'))||await ctx.waitForEvent('serviceworker',{predicate:w=>w.url().startsWith('chrome-extension://'),timeout:12000});report.workerURL=worker.url();report.browserVersion=await worker.evaluate(()=>navigator.userAgent)}
+async function launch(){
+ const branded=browser==='chrome';
+ const args=branded?['--enable-unsafe-extension-debugging']:['--disable-extensions-except='+extension,'--load-extension='+extension];
+ const opts={headless:!branded,args:[...args,'--ignore-certificate-errors-spki-list='+spki],ignoreDefaultArgs:['--disable-extensions']};
+ if(path.isAbsolute(browser)){opts.executablePath=browser;opts.env={...process.env,LD_LIBRARY_PATH:process.env.LD_LIBRARY_PATH||'/tmp/runtimeqa'}}else opts.channel=browser;
+ ctx=await chromium.launchPersistentContext(profile,opts);
+ const active=w=>w.url().endsWith('/service-worker.js')&&w.url().startsWith('chrome-extension://')&&(!report.extId||new URL(w.url()).hostname===report.extId);
+ if(branded){
+  const pipe=await ctx.browser().newBrowserCDPSession();
+  try{
+   if(!ctx.serviceWorkers().some(active)){
+    const {id}=await pipe.send('Extensions.loadUnpacked',{path:extension});
+    assert.match(id,/^[a-p]{32}$/);
+    if(report.extId)assert.equal(id,report.extId);
+    report.extId=id;
+   }
+  }finally{await pipe.detach()}
+ }
+ worker=ctx.serviceWorkers().find(active)||await ctx.waitForEvent('serviceworker',{predicate:active,timeout:20000});
+ report.workerURL=worker.url();report.browserVersion=await worker.evaluate(()=>navigator.userAgent)
+}
 async function call(message){return worker.evaluate(async m=>{try{return {ok:true,value:await route(m)}}catch(e){return {ok:false,error:e.message}}},message)} // Actual worker's route; no popup sender spoofing. Transport guard checked separately below.
 async function ok(m){let x=await call(m);if(!x.ok)throw Error(x.error);return x.value}
 async function until(fn,timeout=6000){const end=Date.now()+timeout;while(Date.now()<end){let x=await fn();if(x)return x;await wait(100)}throw Error('EVENT_TIMEOUT')}

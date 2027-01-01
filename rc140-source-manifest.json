@@ -73,7 +73,7 @@
     },
     {
       "path": "qualification/rc140/src/sandbox/native-bridge.ts",
-      "sha256": "a1413232b76ea36049f8ce304e8fa64c7fc635ff641fc6ca5f433ec3894fcd35"
+      "sha256": "5d30e30dbb2ef5fcfc39c99da23b9adfdc5e0cb4b5fad5721819af0752e2c471"
     },
     {
       "path": "qualification/rc140/src/sandbox/vendor/LICENSE",
@@ -89,7 +89,7 @@
     },
     {
       "path": "qualification/rc140/tests/tier2-qualify.ts",
-      "sha256": "2ebb69f1169235b10d0b58664d1c0f112df6fdbf85911b1c4e8db384d6705992"
+      "sha256": "1c423ea7875d0cfd5fb009df85b46bca0b49d837dad12842d57e8a2621821ff9"
     },
     {
       "path": "qualification/rc140/tools/reviewer.cjs",
@@ -98,6 +98,18 @@
     {
       "path": "qualification/rc140/tools/setup.cjs",
       "sha256": "e855a32c32fff8df81bffff0f84c58f754214047ce207a8f0c536d2192872d34"
+    },
+    {
+      "path": ".github/workflows/rc140.yml",
+      "sha256": "76357f4dfc9057228b498a45fda161fb005e82b28da80da521abdcff5b629fc0"
+    },
+    {
+      "path": "qualification/tests/lifecycle.cjs",
+      "sha256": "24179e917e640d8ed279b7d1860e4aea14bf7febd867251fe2e8e3b55e1eda6d"
+    },
+    {
+      "path": "qualification/native/ci-launcher.sh",
+      "sha256": "9439e6e2496bd6cb819ac5047ac34dcf5189955a081345c9b8c756f6866b1a99"
     }
   ]
 }
