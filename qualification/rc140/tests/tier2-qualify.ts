@@ -5,7 +5,7 @@ import { resolve,join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { runTier2,verifyObservation } from '../src/sandbox/native-bridge.ts';
 const hash=(p:string)=>createHash('sha256').update(readFileSync(p)).digest('hex');
-const tool=resolve('native/tool'),probe=resolve('native/probe'),bwrap=realpathSync(process.env.GITHUB_ACTIONS==='true'&&process.env.ABP_HOSTED_PROBE==='1'?'/opt/agentic-ci350/bwrap':'/usr/bin/bwrap');
+const tool=resolve('native/tool'),probe=resolve('native/probe'),bwrap=realpathSync(process.env.GITHUB_ACTIONS==='true'&&process.env.ABP_HOSTED_PROBE==='1'?'/usr/lib/agentic-ci350/bwrap':'/usr/bin/bwrap');
 assert.notEqual(process.getuid?.(),0);
 const pins={tool:hash(tool),probe:hash(probe),bwrap:hash(bwrap)};
 const checks:string[]=[];

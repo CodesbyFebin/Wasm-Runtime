@@ -80,11 +80,11 @@ export async function runTier2(input:unknown,pins:unknown,toolPath:string,probeP
  try{
   // Read and hash bytes before copying into private immutable-to-child staging.
   const hosted=process.env.GITHUB_ACTIONS==='true'&&process.env.ABP_HOSTED_PROBE==='1';
-  const bwrap=hosted?'/opt/agentic-ci350/bwrap':realpathSync('/usr/bin/bwrap'), launcher=pinned(bwrap,p.bwrap);
+  const bwrap=hosted?'/usr/lib/agentic-ci350/bwrap':realpathSync('/usr/bin/bwrap'), launcher=pinned(bwrap,p.bwrap);
   // The runner profile attaches to this root-owned path. All other callers use private staging.
   if(hosted){
    if(!process.getuid?.()||realpathSync(bwrap)!==bwrap)throw Error('HOSTED_PATH');
-   for(const f of ['/opt','/opt/agentic-ci350',bwrap]){
+   for(const f of ['/usr','/usr/lib','/usr/lib/agentic-ci350',bwrap]){
     const st=lstatSync(f);if(st.uid!==0||(st.mode&0o6022)!==0)throw Error('HOSTED_MODE');
    }
   }

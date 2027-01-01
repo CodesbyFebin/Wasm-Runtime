@@ -73,7 +73,7 @@
     },
     {
       "path": "qualification/rc140/src/sandbox/native-bridge.ts",
-      "sha256": "6ac11bfe2d3715f89179c4954fb154d24a7777b6b6201f878b1c2e0e88bb87d8"
+      "sha256": "5d30e30dbb2ef5fcfc39c99da23b9adfdc5e0cb4b5fad5721819af0752e2c471"
     },
     {
       "path": "qualification/rc140/src/sandbox/vendor/LICENSE",
@@ -89,7 +89,7 @@
     },
     {
       "path": "qualification/rc140/tests/tier2-qualify.ts",
-      "sha256": "63f8843ecb8f38f08a6852e348f51bdac6279a5510f5e94589a147a6824f3236"
+      "sha256": "1c423ea7875d0cfd5fb009df85b46bca0b49d837dad12842d57e8a2621821ff9"
     },
     {
       "path": "qualification/rc140/tools/reviewer.cjs",
@@ -109,7 +109,7 @@
     },
     {
       "path": "qualification/native/ci-launcher.sh",
-      "sha256": "b2fa2869348173c30e838938aee4310b1b2220d5f1a1f62616bc991a74bea65d"
+      "sha256": "9439e6e2496bd6cb819ac5047ac34dcf5189955a081345c9b8c756f6866b1a99"
     }
   ]
 }

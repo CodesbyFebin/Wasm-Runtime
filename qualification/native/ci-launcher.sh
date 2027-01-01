@@ -2,7 +2,7 @@
 # Disposable GitHub-hosted runner only. No global sysctl changes or setuid files.
 set -euo pipefail
 [[ "$GITHUB_ACTIONS" = true && "$RUNNER_ENVIRONMENT" = github-hosted && "$EUID" != 0 ]]
-dir=/opt/agentic-ci350
+dir=/usr/lib/agentic-ci350
 test ! -e "$dir"
 sudo apt-get update -qq
 sudo apt-get install -y meson ninja-build libcap-dev pkg-config libselinux1-dev apparmor
@@ -21,7 +21,7 @@ sudo install -m 0755 -o root -g root "$src/build/bwrap" "$dir/bwrap"
 if [[ -f /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]] && [[ $(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns) == 1 ]]; then
   sudo apparmor_parser -a <<'PROFILE'
 abi <abi/4.0>,
-profile agentic-ci350 /opt/agentic-ci350/bwrap flags=(unconfined) {
+profile agentic-ci350 /usr/lib/agentic-ci350/bwrap flags=(unconfined) {
   userns,
 }
 PROFILE
