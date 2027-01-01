@@ -5,11 +5,11 @@
   "files": [
     {
       "path": ".github/workflows/rc150.yml",
-      "sha256": "790716494ce974506119f9169dc2903bad027feeb79766312c22895e06815a85"
+      "sha256": "a413aa2d55ec23135f9166916bc5baed54c8fe6a11ba68f140af398f28bb76fa"
     },
     {
       "path": "qualification/tests/rc150-idle.cjs",
-      "sha256": "96fb3b08122d653f530b61410b41944c497e847fa49813a7642eda7d129d0c1e"
+      "sha256": "26daa43aaeb4ce9c8e3bb99bcf602ac20da4241008bbc0fc464cba73eb192d98"
     },
     {
       "path": "qualification/rc150/rc150-ui.js",

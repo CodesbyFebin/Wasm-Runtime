@@ -1,7 +1,7 @@
 name: RC130 infrastructure gates
 on:
   push:
-    branches: [main]
+    branches: [main, fix/rc350-ci]
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,6 +31,9 @@ jobs:
         run: |
           command -v bwrap || (sudo apt-get update && sudo apt-get install -y bubblewrap)
           bwrap --version
+      - name: Prepare pinned user-namespace launcher
+        env: {RUNNER_ENVIRONMENT: "${{ runner.environment }}"}
+        run: bash qualification/native/ci-launcher.sh
       - name: Unprivileged namespace canaries
         run: python3 qualification/native/isolation.py isolation-result.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
