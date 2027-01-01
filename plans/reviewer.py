@@ -1,4 +1,4 @@
-"""Read-only checks for the RC330 review prerequisite. No candidate checkout or deployment."""
+"""Read-only checks for the RC340 review prerequisite. No candidate checkout or deployment."""
 import base64
 import datetime as dt
 import hashlib
@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 REPO = "CodesbyFebin/Wasm-Runtime"
-BRANCH = "qualification/rc330"
+BRANCH = "qualification/rc340"
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / ".github/policy/promotion-reviewer.json"
 

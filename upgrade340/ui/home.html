@@ -1,0 +1,38 @@
+<section id="home" hidden aria-label="Trust OS dashboard">
+<div class="frame">
+<aside class="rail"><div class="railHead">WORKSPACE</div>
+<button id="overview" aria-current="page" data-icon="grid">Overview</button>
+<button data-task="library" data-icon="layers">All modules <span class="railCount">62</span></button>
+<div id="routes"></div>
+<div class="railHead">OPERATIONS</div><div id="tools"></div>
+<div class="railfoot"><button data-task="gates" data-icon="shield">Release gates</button>
+<div class="local"><span class="signal"></span> Local session<br><small>Standalone · RC340</small></div></div></aside>
+<div class="work">
+<div class="heading"><div><div class="kicker">TRUST OS &nbsp; / &nbsp; OVERVIEW</div><h1>Execution overview</h1></div>
+<button class="search" data-icon="search" data-task="library">Find a module <kbd>⌘ K</kbd></button></div>
+<div class="middle">
+<div class="mapArea">
+<div class="maphead"><span class="kicker">RUNTIME TOPOLOGY</span><button data-task="original:flow">Open flow <span>↗</span></button></div>
+<div class="diagram">
+<div id="planes"></div>
+<svg class="links" viewBox="0 0 660 98" preserveAspectRatio="none" aria-hidden="true"><defs>
+<linearGradient id="a"><stop stop-color="#ff634a"/><stop offset=".5" stop-color="#d5a9f8"/><stop offset="1" stop-color="#9367fb"/></linearGradient></defs>
+<path d="M110 0 V20 Q110 36 128 36 H532 Q550 36 550 20 V0 M330 0 V75 M55 98 Q55 75 75 75 H585 Q605 75 605 98 M165 98 Q165 75 181 75 M275 98 Q275 75 291 75 M385 98 Q385 75 369 75 M495 98 Q495 75 479 75" fill="none" stroke="url(#a)" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg>
+<button id="policy" data-task="original:policy" data-icon="shield">Policy gate</button>
+<div id="agents"></div></div>
+<div class="footnote"><span>Six defensive workers</span><button data-task="original:redseal">Inspect pipeline ↗</button></div>
+</div>
+<aside class="statusCard"><div class="maphead"><b data-icon="pulse">Boot diagnostics</b><button id="report" title="Export boot report" aria-label="Export boot report" data-icon="export"></button></div>
+<div class="meter"><div id="ready">—</div><div>Kernel checks <small id="checkCaption"></small></div></div>
+<div id="bars"></div><div id="highlights"></div>
+<button class="more" data-task="report">All checks <span>→</span></button></aside>
+</div>
+<section class="shortcuts"><div class="maphead"><h2 id="favTitle">Quick access</h2><button data-task="library">Browse all 62 ↗</button></div><div id="pinned"></div></section>
+<div class="proofline"><span class="prooficon" data-icon="seal"></span><div><b>Evidence verification</b><div id="proofState">Validate a signed chain against a trusted key and checkpoint.</div></div><button class="verify" data-task="proof">Verify receipts ↗</button></div>
+<div class="low"><span>Agentic Browser.live &nbsp; / &nbsp; Ultimate 11.0 MAX</span><button data-task="gates">Production on hold &nbsp; ↗</button></div>
+</div></div></section>
+<dialog id="directory" aria-label="Workspace modules"><div class="maphead"><h2>Module directory</h2><button data-dismiss aria-label="Close">✕</button></div>
+<input type="search" id="find" placeholder="Search modules, commands and operations" aria-label="Search modules" autocomplete="off">
+<div id="filters"><button data-filter="all">All 62</button><button data-filter="original">Original</button><button data-filter="compact">Compact</button><button data-filter="pins">Pinned</button></div>
+<div id="matches" aria-live="polite"></div><div id="items"></div></dialog>
+<dialog id="records"><div class="maphead"><h2 id="recordTitle">System checks</h2><button data-dismiss aria-label="Close">✕</button></div><section id="recordBody"></section></dialog>

@@ -60,7 +60,7 @@ async function report() {
   assert.equal(actor.type,'Bot');
   assert.equal(actor.id,config.botUserId);
   assert.equal(actor.login,config.login);
-  const commit = await api('repos/'+repo+'/commits/qualification/rc330');
+  const commit = await api('repos/'+repo+'/commits/qualification/rc340');
   assert.equal(commit.sha,candidate);
   const check = await api('repos/'+repo+'/check-runs',{name:'promotion-review',head_sha:candidate,
     external_id:'sha256:'+digest,status:'completed',conclusion:'success',

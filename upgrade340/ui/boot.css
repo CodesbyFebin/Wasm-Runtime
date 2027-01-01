@@ -1,0 +1,13 @@
+#bootOverlay{--cyan:#58f0e3;background:radial-gradient(ellipse at 15% -25%,#522139,transparent 60%),radial-gradient(ellipse at 95% 80%,#21163f,transparent 55%),#080911!important}
+#bootOverlay .boot-shell{max-width:1410px}
+#bootOverlay .boot-top{border-color:#71445488!important}
+#bootOverlay .boot-host{color:#ffd0c4;letter-spacing:1px}
+#bootOverlay .boot-hero img{filter:drop-shadow(0 0 17px #ff71534a)}
+#bootOverlay #bootBar{background:linear-gradient(90deg,#ff6745,#ca76ff,#54efe2);box-shadow:0 0 18px #67fff033}
+#bootOverlay #bootEnter{color:white;background:#ba3e2e;border-color:#f5745f;box-shadow:0 0 20px #ff593022}
+#bootOverlay #bootEnter:hover:not(:disabled){background:#e45640;color:white}
+#bootOverlay .boot-row{border-radius:6px}
+#bootOverlay .boot-row:has(.boot-status){transition:background .18s}
+#bootOverlay .boot-agent{background:linear-gradient(120deg,#1a182b,#121420)}
+#bootOverlay .boot-bottom{background:#10101f}
+@media(prefers-reduced-motion:reduce){#bootOverlay *{animation:none!important;transition:none!important}}

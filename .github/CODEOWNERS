@@ -8,3 +8,7 @@
 /plans/reviewer-tests.py @CodesbyFebin
 /plans/report-review.mjs @CodesbyFebin
 /plans/app-registration-20261231.md @CodesbyFebin
+
+/upgrade340/ @CodesbyFebin
+/.github/workflows/rc340.yml @CodesbyFebin
+/plans/ @CodesbyFebin
