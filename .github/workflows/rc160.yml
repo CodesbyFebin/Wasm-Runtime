@@ -1,7 +1,7 @@
 name: RC160 Chrome external CRX and native qualification
 on:
   push:
-    branches: [main]
+    branches: [main, fix/rc350-ci]
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,6 +36,9 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with: {node-version: "24.24.0"}
       - run: sudo apt-get update && sudo apt-get install -y bubblewrap libssl-dev zlib1g-dev libzstd-dev
+      - name: Prepare pinned user-namespace launcher
+        env: {RUNNER_ENVIRONMENT: "${{ runner.environment }}"}
+        run: bash qualification/native/ci-launcher.sh
       - working-directory: qualification/rc140
         run: |
           mkdir -p evidence

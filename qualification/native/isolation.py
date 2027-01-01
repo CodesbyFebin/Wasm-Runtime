@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Actual unprivileged bubblewrap fixture; no privileged fallback."""
 import os, sys, json, subprocess as sp, tempfile, socket, pathlib
-report={'status':'BLOCKED','scope':'Fixed Python canary in unprivileged bubblewrap mount, PID and network namespaces; not arbitrary runtime certification','checks':[]}
+if os.geteuid()==0:raise RuntimeError('unprivileged test required')
+report={'uid':os.geteuid(),'status':'BLOCKED','scope':'Fixed Python canary in unprivileged bubblewrap mount, PID and network namespaces; not arbitrary runtime certification','checks':[]}
 with tempfile.TemporaryDirectory() as t, socket.socket() as s:
     secret=pathlib.Path(t)/'fixture';secret.write_text('local canary');s.bind(('127.0.0.1',0));s.listen()
     program="""import os,socket,json,sys
@@ -13,7 +14,7 @@ except OSError:checks['host_loopback_denied']=True
 print(json.dumps(checks))
 sys.exit(0 if all(checks.values()) else 3)
 """
-    cmd=['bwrap','--unshare-all','--die-with-parent','--new-session','--clearenv','--ro-bind','/usr','/usr']
+    cmd=['bwrap','--unshare-all','--cap-drop','ALL','--die-with-parent','--new-session','--clearenv','--ro-bind','/usr','/usr']
     for p in ['/lib','/lib64']:
         if os.path.exists(p):cmd+=['--ro-bind',p,p]
     cmd+=['--proc','/proc','--dev','/dev','--tmpfs','/tmp','--chdir','/tmp','/usr/bin/python3','-c',program,str(secret),str(s.getsockname()[1]),os.readlink('/proc/self/ns/net'),os.readlink('/proc/self/ns/pid')]

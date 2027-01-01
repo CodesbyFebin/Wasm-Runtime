@@ -4,8 +4,8 @@
   "files": [
     {
       "path": ".github/workflows/rc160.yml",
-      "bytes": 3188,
-      "sha256": "b067cec507188989e6d5aedfc82d2b332d1606c98d7e68aaa30efa839ded35d7"
+      "bytes": 3372,
+      "sha256": "50832f52b2ce015d1a2d5b95f0fda8747e67f2750ea953cff42db817b17620ab"
     },
     {
       "path": "qualification/tests/rc160-idle.cjs",
@@ -66,6 +66,21 @@
       "path": "qualification/extension/service-worker.js",
       "bytes": 8674,
       "sha256": "6c933d8495d2e5943ee80b2701ae33ff6fbc372e6c1db7e691b4bd639187405d"
+    },
+    {
+      "path": "qualification/native/ci-launcher.sh",
+      "sha256": "9439e6e2496bd6cb819ac5047ac34dcf5189955a081345c9b8c756f6866b1a99",
+      "bytes": 1365
+    },
+    {
+      "path": "qualification/rc140/src/sandbox/native-bridge.ts",
+      "sha256": "5d30e30dbb2ef5fcfc39c99da23b9adfdc5e0cb4b5fad5721819af0752e2c471",
+      "bytes": 9705
+    },
+    {
+      "path": "qualification/rc140/tests/tier2-qualify.ts",
+      "sha256": "1c423ea7875d0cfd5fb009df85b46bca0b49d837dad12842d57e8a2621821ff9",
+      "bytes": 2587
     }
   ]
 }
